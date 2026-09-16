@@ -30,6 +30,17 @@ No hardware at hand? *Capture → Simulated capture…* generates test signals, 
 | [Profiles and files](Profiles-and-files) | Profiles, `.lac`, CSV and VCD export, regions |
 | [Troubleshooting](Troubleshooting) | Device not found, trigger never fires, unstable values |
 
+## Before you connect anything
+
+The inputs of the boards tolerate **3.3 V**. A 5 V system such as a Commodore 64 needs a level
+shifter or a divider — on the trigger input as well. The *Turbo* firmware images overclock the
+board beyond its specification, and protocol decoders are Python files that are executed: only add
+decoders you trust.
+
+This is a hobby project, not affiliated with Raspberry Pi Ltd or with Agustín Giménez Bernad
+(gusmanb). It comes without any warranty; see the
+[disclaimer](https://github.com/deckerjulian/PiPiLogicAnalyzer#disclaimer).
+
 ## Credits
 
 The hardware, the capture firmware and the original software are the work of **Agustín Giménez
