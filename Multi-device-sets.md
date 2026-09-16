@@ -4,6 +4,8 @@ Two to five boards can be cascaded into one set, giving 48 to 120 channels. Conn
 *Multiple devices…* in the device list and assign the order; device 1 is the master that the
 other boards are aligned to.
 
+![Assigning the order of two boards](https://raw.githubusercontent.com/wiki/deckerjulian/PiPiLogicAnalyzer/images/multi-connect.png)
+
 ## Wiring
 
 Connect the trigger output of one board to the trigger input of the others (on a Pico: GPIO 0 →

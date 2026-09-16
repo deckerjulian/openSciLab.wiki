@@ -15,6 +15,8 @@
 3. **Flash firmware** copies the image onto the bootloader drive. The board restarts and appears
    as a serial port again.
 
+![The firmware dialog with a board in bootloader mode](https://raw.githubusercontent.com/wiki/deckerjulian/PiPiLogicAnalyzer/images/firmware-dialog.png)
+
 ## Supported boards
 
 | Board | Channels | Buffer | Turbo image |

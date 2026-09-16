@@ -6,6 +6,8 @@ and *Multiple devices…* for a [cascaded set](Multi-device-sets).
 
 Then *Capture → New capture* (`F5`) opens the capture dialog.
 
+![The capture dialog](https://raw.githubusercontent.com/wiki/deckerjulian/PiPiLogicAnalyzer/images/capture-dialog.png)
+
 ## Channels
 
 Tick the channels you want to record. Fewer channels mean more samples: the firmware packs the

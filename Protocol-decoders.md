@@ -20,12 +20,16 @@ stacked with the *stack* button.
 
 Each decoder produces one or more annotation rows above the waveform.
 
+![Annotation rows of the C64 bus decoder above the waveform](https://raw.githubusercontent.com/wiki/deckerjulian/PiPiLogicAnalyzer/images/c64-decoded.png)
+
 * **Hover an annotation** to see how its value is composed: the samples it covers are marked in
   every view, a dashed line shows where the decoder read the value, and every channel it read
   shows its level (`A15 = 1 (+$8000)`). Buses such as `A0…A15` also show their value.
 * **Click the name of a row** to open it as a list in a separate window — sample, time, duration,
   type and value, with a filter and *Copy* / *Copy values*. This is the fastest way to read long
   rows such as a disassembly.
+
+![The annotation row as a list](https://raw.githubusercontent.com/wiki/deckerjulian/PiPiLogicAnalyzer/images/annotation-list.png)
 * **Double-click an annotation** to open that list with the entry selected. Selecting an entry
   jumps the waveform to it.
 

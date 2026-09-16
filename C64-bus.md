@@ -36,6 +36,8 @@ C64 cycle. 1,000 + 30,000 samples (1.55 ms) fit into the buffer of a Pico.
 | **Disassembly** | `$FCE2  LDX #$FF`, including undocumented opcodes and interrupt sequences |
 | **Warnings** | Cycles whose lines change right at the read point (`unstable: A5 A9`) |
 
+![Bus cycles, memory regions and the disassembly](https://raw.githubusercontent.com/wiki/deckerjulian/PiPiLogicAnalyzer/images/c64-decoded.png)
+
 Options: address format (hex/decimal), memory regions on or off, where the bus is read (the 6510
 takes the data at the falling Φ2 edge; this application can look back one sample, other hosts read
 at the edge), a read offset in samples, and whether to disassemble at all.
@@ -49,6 +51,8 @@ standard KERNAL, the machine is running a patched ROM.
 
 Open the *Disassembly* row as a [list](Protocol-decoders) and filter for `JSR` to see the call
 flow at a glance.
+
+![The disassembly as a list](https://raw.githubusercontent.com/wiki/deckerjulian/PiPiLogicAnalyzer/images/annotation-list.png)
 
 ## Without hardware
 

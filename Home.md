@@ -5,6 +5,8 @@ Software and firmware for the RP2040/RP2350 based logic analyzer of
 Linux with sigrok protocol decoders, captures across up to five cascaded boards and a C64/6502
 bus decoder that disassembles the captured code.
 
+![The main window with a decoded C64 capture](https://raw.githubusercontent.com/wiki/deckerjulian/PiPiLogicAnalyzer/images/main-window.png)
+
 ## In three steps
 
 1. **[Install](Installation)** the application (ready-to-run build or from source).
