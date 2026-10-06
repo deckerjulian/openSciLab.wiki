@@ -10,8 +10,8 @@ what that allows. This page says where to start; the reference is
 
 | | Plugin | Built in |
 | --- | --- | --- |
-| Where | a `.py` file or package outside openSciLab | `openscilab/driver/<device>/` and `openscilab/ui/devices/<device>.py` |
-| Changes to openSciLab | none | a driver, a device backend, its kind of address in `driver/discovery.py` |
+| Where | a `.py` file or package outside openSciLab | `openscilab/driver/<device>/`, `openscilab/ui/devices/<device>.py` and `openscilab/plugins/<device>.py` |
+| Changes to openSciLab | none | a driver, a device backend and a plugin that registers both |
 | For | your own instruments, lab equipment, experiments | devices the project ships |
 | Example | [`examples/plugins/counter_device.py`](https://github.com/deckerjulian/openSciLab/blob/main/examples/plugins/counter_device.py) | the Pico, Arduino, DSLogic and Rigol drivers |
 
@@ -20,7 +20,9 @@ A plugin is loaded from the `plugins` folder of the settings directory
 Windows, `~/.config/openSciLab/plugins` on Linux), from a folder in the environment variable
 `OPENSCILAB_PLUGINS`, or from an installed package with an entry point in the group
 `openscilab.plugins`. It registers its kind of address (`mydevice:...`); from then on the device
-opens like a built-in one - also in a device process of its own.
+opens like a built-in one - also in a device process of its own. The built-in devices are plugins
+as well: those in `openscilab/plugins/` register their kinds the same way and load first;
+*Help → Plugins…* and `openscilab-cli plugins` list them as *built in*.
 
 ## What a driver provides
 
