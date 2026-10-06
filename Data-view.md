@@ -316,8 +316,9 @@ bar (with a device chosen; also in the header of the device card) has:
   [C64 expansion port](C64-bus).
 * *Open the profiles folder*, *Import profiles...*, *Export profiles...*.
 
-Loading a profile applies its decoders at once; its capture settings apply to the next capture of
-this device, fitted to what the device can do (the status bar says what changed). A profile that
+Loading a profile applies its decoders to the data view of the device - or, when none is open, to
+the next one (loading opens no view); its capture settings apply to the next capture of this
+device, fitted to what the device can do (the status bar says what changed). A profile that
 needs channels the device does not have is shown but cannot be loaded, with the reason. Where
 profiles are stored: [Files](Files#profiles).
 

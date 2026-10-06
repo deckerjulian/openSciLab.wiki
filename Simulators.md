@@ -95,7 +95,7 @@ a scenario in *Simulates*, fill in its fields and press *Apply*:
 
 A scenario a device cannot use is shown greyed out with the reason. *Name the channels after their
 signals (TX, SCL, A0, …) for the next capture* names the channels in the data view. A
-**double-click on a channel** in the table (or *Signal of the channel...*) gives that channel a signal
+**double-click on a channel** in the table (or select it and *Set signal of the selected channel...*) gives that channel a signal
 of its own: *Square wave*, *Pulses*, *UART*, *SPI line*, *I²C line*, *Counter bit*, *Random levels*,
 *Constant level*, *C64 bus line*, *Channel of a capture file*, *Sine (analog)* or *Triangle
 (analog)*, with settings typed as `key: value`, e.g. `frequency: 2 kHz, duty: 0.25`.

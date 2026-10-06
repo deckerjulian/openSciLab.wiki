@@ -165,6 +165,7 @@ a second set of settings.
 | `decoders/` | protocol decoders of your own ([Protocol decoders](Protocol-decoders#your-own-decoders)) |
 | `plugins/` | device plugins ([docs/drivers.md](https://github.com/deckerjulian/openSciLab/blob/main/docs/drivers.md)) |
 | `sim/` | simulator profiles of your own ([Simulators](Simulators)) |
+| `templates/` | your templates: projects saved with *Project → Save project as template...* ([Getting started](Getting-started#projects)) |
 | `firmware/` | further firmware images for the boards ([Firmware](Firmware)) |
 | `timing.json` | the latencies measured with a loopback ([Time and synchronization](Time-and-synchronization)) |
 | `known-devices.json` | the multi device sets (*Devices → Forget multi device sets...*) |

@@ -56,7 +56,8 @@ comes back with *Start* at the bottom of the activity bar, or *Project → New p
   [Projects](#projects)); every one of them runs with simulators.
 * On the right, the **recent** files and projects.
 
-The first category, **Start a project**, holds the plain starting points:
+**My templates** comes first once you saved a project as a template of your own (see
+[Projects](#projects)). The next category, **Start a project**, holds the plain starting points:
 
 | Template | What it is |
 | --- | --- |
@@ -171,6 +172,14 @@ open: [flows/main.flow.yaml]
   asks *Save project...* or *Discard*.
 * **Opening:** *Project → Open project...* (`Ctrl+Shift+O`) takes a folder with a `project.yaml`;
   *Project → Open recent* lists recent projects and files.
+* **Your own templates:** *Project → Save project as template...* (also at the top of the
+  *Templates* menu) keeps the project of the active document as a template: a name, a description
+  for its tile, and a copy of its flows, panels, nodes, waveforms and devices - not the captures
+  and results in its `data` folder; the documents open at that moment open again with it. Changed
+  documents of the project are saved first. Your templates come first, as *My templates*, on the
+  start page and in the *Templates* menu; a new project from one is a temporary copy like any
+  other. Delete one with a right click on its tile, or *Templates → My templates → Delete*. They
+  are kept in the folder `templates` of the settings directory (see [Files](Files)).
 * The sidebar section *Project* lists the flows and panels of the project and, under *Data*, the
   files in its `data/` folder; a double-click opens one, a right click on two selected captures
   offers *Compare the two captures*.
