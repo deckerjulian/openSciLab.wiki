@@ -24,6 +24,11 @@ opens like a built-in one - also in a device process of its own. The built-in de
 as well: those in `openscilab/plugins/` register their kinds the same way and load first;
 *Help → Plugins…* and `openscilab-cli plugins` list them as *built in*.
 
+A plugin can also add **node types** for the flows, with `@node` as the own nodes of a project
+(see [Nodes](Nodes)); every flow and project knows them, the palette shows them in a group of
+their own. Example:
+[`examples/plugins/calibration_nodes.py`](https://github.com/deckerjulian/openSciLab/blob/main/examples/plugins/calibration_nodes.py).
+
 ## What a driver provides
 
 * a subclass of `AnalyzerDriverBase` (`openscilab/driver/base.py`, free of Qt): channels, rates,

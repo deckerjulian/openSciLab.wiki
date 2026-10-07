@@ -197,3 +197,13 @@ goes to the output (a dict of values for several outputs, `None` for nothing). A
 taking `ctx` runs with the flow. For periodic work use `await ctx.sleep_until(start + n * period)`,
 which keeps the period; `await ctx.device_call(...)` calls a device without holding up the other
 nodes. The example is *Templates → Python → Own nodes*.
+
+**For every flow and project:** a plugin brings node types with the same `@node` - a `.py` file in
+the `plugins` folder of the settings directory, or an installed package (see
+[Writing drivers](Writing-drivers)). Its nodes appear in the palette in a group of their own
+(`node_group("calib", "Calibration")` names it), in every project, in flow files and on the
+command line; *Help → Plugins…* lists them. A flow that uses a node of a plugin that is not
+installed says so. A complete example with a two-point calibration and an NTC thermistor is
+[`examples/plugins/calibration_nodes.py`](https://github.com/deckerjulian/openSciLab/blob/main/examples/plugins/calibration_nodes.py);
+the details are in
+[docs/drivers.md](https://github.com/deckerjulian/openSciLab/blob/main/docs/drivers.md#nodes-of-a-plugin).
