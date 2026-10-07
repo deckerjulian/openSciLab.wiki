@@ -135,7 +135,8 @@ from which folders. Own decoders are ordinary sigrok decoders - a folder with `_
 `pd.py` - in the folder `decoders` of the settings directory (or a folder given with `--decoders`
 or `OPENSCILAB_DECODERS`). Give yours an id of its own: for the same id the shipped decoder is
 found first. Decoders are loaded once; restart openSciLab after changing one. A decoder whose
-Python files cannot be imported is left out of the list; try it in sigrok-cli or PulseView.
+Python files cannot be imported is left out of the list: *Help → Decoder search paths...* names
+it with the error (the log has it too); try it in sigrok-cli or PulseView.
 
 **A decoder shows nothing or nonsense.**
 
@@ -156,6 +157,9 @@ Decoders are Python code that is executed: only add decoders you trust. More in
 | Problems of flows, the steps of a running flow, the application log | *View → Console* (`Ctrl+J`), tabs *Problems* (a double-click shows the node), *Execution* and *Log* |
 | Everything about a device | its device card, tab *Details* → *Copy the details* |
 | The communication with the devices | start with `--debug-driver`: `driver_debug.log` in the settings directory |
+| An error nobody caught (the status bar said *An error occurred*) | `crash.log` in the settings directory, with the traceback; *Help → Open the log folder* opens it |
+| A crash of the application itself (it vanished) | `faults.log` in the settings directory: the stacks at the moment it died, also of a device process |
+| A device process that stopped answering | the device is shown as disconnected after 10 s without a sign of life, or when a call took longer than 60 s; the application log says so. Connect it again |
 | Command line errors | one line on stderr; `OPENSCILAB_TRACEBACK=1` shows the traceback |
 
 To start a build with `--debug-driver`: `openSciLab.exe --debug-driver` in the folder on Windows,

@@ -171,6 +171,7 @@ a second set of settings.
 | `known-devices.json` | the multi device sets (*Devices → Forget multi device sets...*) |
 | `recent.json`, `shell-state.json`, `shell-layouts.json`, `toolbars.json`, `analyzer-state.json` | recent files, the last session, saved layouts, the arrangement of the tool bars and of the data view |
 | `driver_debug.log` | the device communication, when started with `openscilab --debug-driver` |
+| `crash.log`, `faults.log` | errors nobody caught (with their tracebacks) and the stacks of a crash of the application or a device process; *Help → Open the log folder* ([Troubleshooting](Troubleshooting#where-the-logs-are)) |
 
 A settings file that cannot be read is not overwritten: it is kept beside the new one as
 `<name>.bad`.
