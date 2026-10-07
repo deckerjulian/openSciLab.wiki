@@ -29,11 +29,22 @@ The device list is the *Devices* section of the sidebar: click *Devices* in the 
 the left, press `Ctrl+Shift+D`, or choose *Devices → Show the device list*. It has two parts that
 open and close with a click on their header:
 
-* **Connected** – the devices openSciLab has open, each with a coloured dot for its state
-  (connected, simulated, busy, error, disconnected). A click opens the device card. A right click
-  offers *Device card*, *Add to the flow* (a device node in the active flow), *Show data*,
-  *Disconnect* and *Disconnect all devices...*; the button in the header of the part disconnects
-  all of them as well.
+* **Connected** – the devices openSciLab has open, each in a few lines that follow what it does
+  (every second while the list is shown):
+  * a coloured dot for its state (connected, simulated, busy, error, disconnected), its name and
+    what its capture does: *Ready*, *Armed*, *Receiving 45 %*, *Failed*, *Disconnected*;
+  * how it is connected (`sim:pico · simulated`, `pico:/dev/ttyACM0`);
+  * the settings of its next capture: rate, samples, channels, trigger, *stream* – those of the
+    capture bar of its data view, else the ones it keeps; a device without captures lists what it
+    offers (GPIO, monitor, generator, ...);
+  * a bar with its **load**: how much of the device memory the capture uses (*memory 25 %*), how
+    much of the link a stream (*link 40 %*; from 90 % the bar turns orange: the stream may
+    overflow), or how much of a running capture arrived (*received 45 %*). A device read in a
+    process of its own adds what that process takes of a processor core (*process 12 % CPU*).
+
+  A click opens the device card. A right click offers *Device card*, *Add to the flow* (a device
+  node in the active flow), *Show data*, *Disconnect* and *Disconnect all devices...*; the button
+  in the header of the part disconnects all of them as well.
 * **Available** – what can be connected. A double-click connects an entry. The button in the
   header (*Look for devices again*) and *Refresh* below the list look for devices at once.
 
