@@ -22,6 +22,7 @@
 * [Flows](Flows)
 * [Nodes](Nodes)
 * [Panels and reports](Panels-and-reports)
+* [Circuits](Circuits)
 * [Time and synchronization](Time-and-synchronization)
 * [Scripting](Scripting)
 

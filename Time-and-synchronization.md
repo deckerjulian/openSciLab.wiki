@@ -29,9 +29,9 @@ fastest ones, which removes the jitter, and once a stream has run for about 10 s
 gives the drift of the device's sample clock. A capture that waited for a trigger has no start
 bound, so only its arrival (less a measured latency) places it.
 
-## The Timing tab of the device card
+## The Timing tab of a device
 
-Every instrument that captures has a **Timing** tab on its device card ([Devices](Devices)):
+Every device that captures has a **Timing** tab in its document ([Devices](Devices)):
 
 * **Time of the samples**: how the last capture or stream was placed (*Placed by*, e.g. *between
   start command and arrival* or *sync signal*), its *Accuracy*, the *Sample clock*, whether the device
@@ -39,16 +39,16 @@ Every instrument that captures has a **Timing** tab on its device card ([Devices
   for captures of a data view and of a flow alike. *This computer's clock…* opens *Settings → Time*;
   *Align with a sync signal (example)…* opens the example flow.
 * **Sample clock**: *Own sample clock (offset and drift are fitted)* or *Shared or external sample
-  clock (only the offset is fitted)*. `timing.align` follows this choice (its `drift: auto`).
+  clock (only the offset is fitted)*. `time.align` follows this choice (its `drift: auto`).
 * **Latency**: the latencies measured for the device, and a loopback measurement without a flow:
   choose the *Output*, the channel it is *wired to*, the *Rate* and the *Mode* (*Stream* or
   *Capture*), then *Measure*. On a simulator, *Wire them (simulator)* adds the wire.
   *Forget the latencies* deletes them; *In a flow (example)…* opens the flow with
-  `timing.calibrate`.
+  `time.latency`.
 * **Sync output**: a sync signal on a *Pin* (with a *Seed*) from *Start* until *Stop* (or until the
-  card is closed), e.g. for an input of a DAQ that records it along with its data.
+  document is closed), e.g. for an input of a DAQ that records it along with its data.
 
-The *Details* tab lists the same *Time of the samples* among everything else about the device.
+The *Overview* tab lists the same *Time of the samples* among everything else about the device.
 
 ## Measuring the latency (loopback)
 
@@ -59,10 +59,10 @@ half of the shortest loop is the latency of the input. It is kept per instrument
 wire is only needed once.
 
 1. Wire an output to a channel of the same device with a jumper (for example GP16 to GP17 on a Pico).
-2. On the device card, *Timing → Latency*: choose output, channel, the rate you capture with and the
+2. In the device's document, *Timing → Latency*: choose output, channel, the rate you capture with and the
    mode, then *Measure*. The result shows in a message and in the list.
-3. Or in a flow: node `timing.calibrate` with `pin`, `channel`, `rate` and `mode` (real time only).
-   Example: *Templates → Time → Calibrate latency*.
+3. Or in a flow: node `time.latency` with `pin`, `channel`, `rate` and `mode` (real time only).
+   Example: *Examples → Time → Calibrate latency*.
 
 The measured latencies are listed (and can be forgotten) in *Settings → Time* as well.
 
@@ -75,22 +75,22 @@ even when the clocks are seconds apart.
 
 1. Choose a free output pin on one instrument and wire it to a channel of **every** instrument to
    align (and to the reference).
-2. In the flow, `timing.sync` drives the pin (or *Sync output* on the Timing tab does it).
+2. In the flow, `time.sync` drives the pin (or *Sync output* on the Timing tab does it).
 3. Stream (or capture) the sync channel on each instrument.
-4. `timing.align` gets the signal as the instrument to align recorded it at `signal`, and as the
-   reference recorded it at `reference` (or the commanded `edges` of `timing.sync`, as precise as
+4. `time.align` gets the signal as the instrument to align recorded it at `signal`, and as the
+   reference recorded it at `reference` (or the commanded `edges` of `time.sync`, as precise as
    that output). Its `device` input is the instrument to align.
 5. Everything wired to `in` leaves `out` on the reference's time; `offset` and `uncertainty` say
    how far it was moved and how well. Later samples of that instrument are placed the same way.
 
-`drift` of `timing.align`: `auto` (the default) follows the *Sample clock* setting of the device
-card, `fit` fits offset and drift, `none` fits only the offset (a shared sample clock). The edges
+`drift` of `time.align`: `auto` (the default) follows the *Sample clock* setting on the *Timing*
+tab of the device, `fit` fits offset and drift, `none` fits only the offset (a shared sample clock). The edges
 are as precise as the recording: a DAQ at 10 kS/s aligns to about 30 µs, a logic analyzer at 100 MHz
 to nanoseconds.
 
-Example: *Templates → Time → Align instruments* – a simulated Uno drives the sync signal, a simulator
+Example: *Examples → Time → Align instruments* – a simulated Uno drives the sync signal, a simulator
 that knows its time is the reference, a Pico behind (emulated) USB is aligned to a few
-microseconds. *Templates → Start a project → Synchronized instruments* does the same with a logic
+microseconds. *Examples → Start a project → Synchronized instruments* does the same with a logic
 analyzer and a DAQ whose clock drifts.
 
 ## A shared sample clock
@@ -98,7 +98,7 @@ analyzer and a DAQ whose clock drifts.
 When the sample clock of a device comes from another instrument (a DAQ clocked by the Pico, a 10 MHz
 reference), the two never drift apart: only the offset has to be found, from one edge of a sync
 signal or a shared start trigger. Set *Shared or external sample clock* on the Timing tab (or
-`drift: none` on `timing.align`). Making such a clock in hardware is not part of openSciLab yet.
+`drift: none` on `time.align`). Making such a clock in hardware is not part of openSciLab yet.
 
 ## Time scales: NTP, PTP, GPS
 
@@ -119,9 +119,9 @@ one with software time stamps.
 A device on another computer stamps every value with its own clock when it measures it; the network
 only delays it. openSciLab measures the offset and drift of that clock all the time with pings (a
 fraction of a millisecond on a wired network, a few milliseconds over WiFi). The *Remote* tab of
-its device card shows the *Clock of the device*: *Method*, *Accuracy*, *Round trip*, *Jitter*,
+its document shows the *Clock of the device*: *Method*, *Accuracy*, *Round trip*, *Jitter*,
 *Drift*. For microseconds, the device drives a sync output (or records a sync signal on one of its
-inputs) and the flow node `remote.sync` matches it with a recording. See
+inputs) and the flow node `remote.align` matches it with a recording. See
 [Remote devices](Remote-devices).
 
 ## Trying it with simulators
@@ -135,9 +135,9 @@ A simulator knows the exact time of its samples, unless it emulates a USB link:
 * `sim:daq` is a measuring box on USB whose sample clock runs 30 ppm fast, with a loopback
   (P0.0 → P0.1) and P0.7 free for a sync signal.
 * The device list has a simulated remote DAQ with a drifting clock, with a clock that follows UTC
-  (as with PTP) and with a shared sample clock. The *Simulation: timing* box on its *Remote* tab
+  (as with PTP) and with a shared sample clock. The *Simulated timing* box on its *Remote* tab
   changes network latency, jitter and clock drift while it runs.
-* The category **Time** of the templates has four examples: *Align instruments*, *Calibrate
+* The category **Time** of the examples has four examples: *Align instruments*, *Calibrate
   latency*, *Remote DAQ* and *DAQ latency*.
 
 ## Staying responsive
@@ -149,7 +149,7 @@ Read devices on USB in a process of their own*, on by default), and the protocol
 process of their own as well. On a busy computer, *Read devices with a higher priority* (off by
 default) raises the priority of openSciLab and its device processes. Windows needs no rights for
 it; on macOS and Linux openSciLab asks when it starts, with the password dialog of the system, and on
-Linux *Allow it for good (from the next login)* saves the question. The *Details* tab of a device
+Linux *Allow it for good (from the next login)* saves the question. The *Overview* tab of a device
 read in a device process shows its priority under *Process*.
 
 ## See also

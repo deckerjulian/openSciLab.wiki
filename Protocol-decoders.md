@@ -9,14 +9,14 @@ them in flows.
 
 ## Adding a decoder
 
-1. Open a capture in a data view (or capture one) and open the *Decoders* tab of the analysis
-   panels (`Ctrl+1` shows the panels).
+1. Open a capture in a data view (or capture one) and open the *Decoders* tab of its analysis,
+   in the inspector on the right (`Ctrl+1`, or *Decoders* in the tool bar of the data view).
 2. Press *Add decoder...*. The dialog lists the decoders by category; type into the search field
    to find one by name or description, select it and press *Add decoder*.
-3. The settings dialog of the decoder opens:
+3. The decoder is added at once, its inputs assigned to the capture channels of the same name -
+   another reason to name your channels (`SCL`, `RX`, `A0 (Y)`, ...). When a required input has
+   no channel yet, its settings open below the list (no second dialog):
    * **Channels:** a capture channel for each input of the decoder (`*` marks the required ones).
-     Inputs whose name matches a channel name of the capture are assigned already - another
-     reason to name your channels (`SCL`, `RX`, `A0 (Y)`, ...).
    * **Options:** baud rate, word size, address format and whatever else the decoder has.
 4. Press *Apply*. The decoder runs and its rows appear above the time axis.
 
@@ -38,13 +38,13 @@ to read the text `LogicAnalyzer`. Then select the I²C decoder and stack *24xx E
 The list on the *Decoders* tab holds the decoders of this data view (every data view has its own):
 
 * the check box turns a decoder off and on;
-* a double-click (or the settings button) opens its channels and options;
+* a double-click (or the settings button) opens its channels and options below the list;
 * the buttons below the list stack a decoder on the selected one, open its settings and remove it;
 * `(channels missing)` marks a decoder whose channels are not in this capture, `(not installed)`
   one that is not found on this computer (e.g. from a profile made elsewhere).
 
 Decoders are not saved in the capture file. To use a set of decoders again, save them in a
-profile: *Profiles → Save current settings as profile...* stores the capture settings together
+profile: *Profiles → Save the current setup as profile...* stores the capture setup together
 with the decoders, and loading the profile brings both back (see
 [Data view → Profiles](Data-view#profiles)). The standard profiles for UART, I²C, SPI, CAN and
 the other buses add their decoders as well.
@@ -88,7 +88,7 @@ and *Match case*) and listed below the waveform (*Listing → Decoder output*).
 
 ## Exporting the decoder output
 
-*Project → Export → Decoder output (.csv, .json)...* (with the data view active) writes every
+*File → Export → Decoder output (.csv, .json)...* (with the data view active) writes every
 annotation. The CSV has the columns *Start time (s)*, *End time (s)*, *Start sample*, *End
 sample*, *Decoder*, *Row* and *Value*, with times relative to the trigger; the JSON file holds
 the same records, every text of an annotation and the errors of the decoders.
@@ -123,18 +123,19 @@ first one wins:
    on macOS, PulseView on Windows)
 
 Because the decoders that come with openSciLab are found before the settings directory, give your
-decoder a name of its own. *Help → Decoder search paths...* shows the folders and how many
+decoder a name of its own. *Help → Protocol decoders...* shows the search paths and how many
 decoders were loaded; `openscilab-cli decoders` lists them. A decoder with an error in its
-`pd.py` is left out of the list: if yours is missing, check it with Python first.
+`pd.py` is left out of the list, and *Help → Protocol decoders...* names it with the error (the
+log too).
 
 > Decoders are Python files that are executed. Only add decoders from sources you trust.
 
 ## Decoders in flows
 
-Every decoder is also a node of the flow editor: `decode.uart`, `decode.i2c`, `decode.spi`,
-`decode.c64bus` and so on (group *Decoders* in the node palette; see [Nodes](Nodes)).
+Every decoder is also a node of the flow editor: `decoder.uart`, `decoder.i2c`, `decoder.spi`,
+`decoder.c64bus` and so on (group *Decoders* in the node palette; see [Nodes](Nodes)).
 
-* **Input** `in`: a capture (from `device.capture`, `data.file_read`, ...).
+* **Input** `in`: a capture (from `device.capture`, `data.read`, ...).
 * **Outputs:** `events` (an event per annotation), `table` (the annotations as rows with time,
   row and value) and `text` (the values of one row joined, e.g. the bytes a UART received).
 * **Parameters:** `channels` maps the decoder's inputs to channels of the capture
@@ -142,15 +143,15 @@ Every decoder is also a node of the flow editor: `decode.uart`, `decode.i2c`, `d
   options are parameters of their own (`baudrate`, `format`, ...); `rows` keeps only some rows,
   `text_row` chooses the row that becomes `text`.
 * **Stacked decoders** take the capture as well and run the decoder below them themselves: a
-  `decode.eeprom24xx` node gets the channels of the I²C decoder (`{scl: SCL, sda: SDA}`) and
+  `decoder.eeprom24xx` node gets the channels of the I²C decoder (`{scl: SCL, sda: SDA}`) and
   sends the rows of both.
 
 ```yaml
 flow: UART
 nodes:
-  la: {type: device.instrument, address: "sim:free"}
+  la: {type: device.device, address: "sim:free"}
   capture: {type: device.capture, channels: [D9], rate: 4 MHz, duration: 3 ms}
-  uart: {type: decode.uart, channels: {rx: D9}, baudrate: 115200, format: ascii}
+  uart: {type: decoder.uart, channels: {rx: D9}, baudrate: 115200, format: ascii}
   text: {type: view.log, title: Received text}
 edges:
   - la.device -> capture.device
@@ -158,6 +159,6 @@ edges:
   - uart.text -> text.in
 ```
 
-The examples of the category *Protocols* (*Templates → Protocols*) decode UART, SPI and I²C from a
+The examples of the category *Protocols* (*Examples → Protocols*) decode UART, SPI and I²C from a
 simulator and check what a device sends. Flows and data views use the same decoders, from the
 same folders.

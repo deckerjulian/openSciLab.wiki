@@ -41,6 +41,7 @@ Every device has an identifier. Without `--device` the first device found is use
 | `rigol:192.168.1.20` | Rigol DHO900 oscilloscope (through its bridge app when it runs) |
 | `sim:free`, `sim:uno`, `sim:pico`, ... | a [simulator](Simulators) (`openscilab sim` lists them) |
 | `arduino-sim:uno`, `rigol-sim:bridge` | simulators that speak the real device's protocol |
+| `circuit:circuits/filter.circuit.yaml` | a [circuit](Circuits): its probes as analog and logic channels, simulated with ngspice |
 | `<kind>:...` | a device of a plugin (`openscilab-cli plugins`) |
 
 ```sh
@@ -173,8 +174,8 @@ with flow("Counter") as f:
     sim = f.device("sim", "sim:free")
     cap = n.device.capture(sim, channels=["D0", "D8"], rate="4 MHz", samples=20000, trigger=n.edge("D8"))
     freq = n.measure.frequency(cap.D8)
-    freq >> n.report.check(name="clock", low=0.9e6, high=1.1e6)
-    cap.capture >> n.data.file(path="counter.lac")
+    freq >> n.report.check(title="clock", low=0.9e6, high=1.1e6)
+    cap.capture >> n.data.write(path="counter.lac")
 
 result = f.run(fast=True)
 print(result.state, result.time, result.ok)

@@ -2,7 +2,7 @@
 
 Besides its own boards, openSciLab drives the USB logic analyzers **DSLogic Plus**, **DSLogic
 U2Pro16**, **DSLogic U3Pro16** and **DSLogic U3Pro32** of DreamSourceLab. This page covers what is
-needed to use them, the capture settings they offer and the self-test.
+needed to use them, the capture setup they offer and the self-test.
 
 > **Experimental.** The driver follows the open source DSLogic driver of
 > [DSView](https://github.com/DreamSourceLab/DSView) (GPL). It has been tested on a U2Pro16; the
@@ -44,16 +44,17 @@ needed to use them, the capture settings they offer and the self-test.
 ## Connecting
 
 A connected DSLogic appears in the device list under *Available* with its model, USB speed and bus
-position, e.g. `DSLogic U2Pro16 (USB 2, 1:4)`. Double-click it (or use *Devices → Connect...*).
+position, e.g. `DSLogic U2Pro16 (USB 2, 1:4)`. Click it (or use *Devices → Connect...*).
 Opening it loads the FPGA, which takes a few seconds; it runs in the background. The analyzer is
 read in a process of its own, like the Pico and Arduino boards (*Settings → Devices*).
 
-Its device card has the tabs *Pins*, *Timing* and *Details* (see [Devices](Devices#the-device-card));
-*Capture...* opens its data view.
+Its document has the tabs *Pins*, *Timing* and *Overview* (see
+[Devices](Devices#the-document-of-a-device)); *Data view* in its header opens its data view, and
+*Stream to disk* streams to the disk until *Stop*.
 
-## Capture settings
+## Capture setup
 
-The capture settings of the data view (see [Data view](Data-view)) offer the rates of the
+The capture setup of the data view (see [Data view](Data-view)) offers the rates of the
 analyzer as a list that depends on the selected channels, as in DSView:
 
 | Model | Buffer (device memory) | Stream (over USB) |
@@ -70,11 +71,11 @@ analyzer as a list that depends on the selected channels, as in DSView:
   keeps the samples received so far, and the decoders run when it ends.
 * **Until stopped:** the stream runs until *Stop* (up to 2³⁶ samples, about an hour at 20 MHz)
   and keeps only its latest samples, as many as the sample count says.
-* **Record to disk:** the stream goes into memory-mapped files instead of memory. The operating
+* **Stream to disk:** the stream goes into memory-mapped files instead of memory. The operating
   system keeps only the parts in use in RAM; the limit is the free disk space less 4 GB (an endless
   stream uses half of it) instead of about one billion samples. The files hold one byte per sample
   and channel: at 20 MHz with 16 channels that is 320 MB/s, about 19 GB per minute. Decoders then
-  run on request (*Decode now* on the *Decoders* tab of the data view). A disk that fills up stops the stream and keeps what arrived. The
+  run on request (*Decode now* on the *Decoders* tab of the data view). A disk that fills up stops the stream with a message and keeps what arrived. The
   files are deleted with the capture.
 * **Threshold:** the input voltage above which a sample reads as 1, 0 to 5 V, 1.0 V by default.
 * A capture held in memory has at most about one billion samples over all channels.
@@ -92,7 +93,7 @@ not offered for the DSLogic.
 
 ## Self-test
 
-*Self-test...* on the *Details* tab of the device card, then *Run self-test*. The FPGA captures its
+*Self-test...* on the *Overview* tab of its document, then *Run self-test*. The FPGA captures its
 internal test counter instead of the inputs, which checks the capture memory, the USB transfer in
 buffer and stream mode and the pattern and edge triggers bit by bit, without any signal. The test
 also lists the firmware, the FPGA, the USB speed and the security check of the board, and reports

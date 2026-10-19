@@ -1,7 +1,7 @@
 # Files
 
-This page lists the files openSciLab reads and writes - captures, exports, project files and
-profiles - and where it keeps them: the project folders, the data folder and the settings
+This page lists the files openSciLab reads and writes - captures, exports, project files,
+circuits and profiles - and where it keeps them: the project folders, the data folder and the settings
 directory.
 
 ## Capture files
@@ -28,9 +28,9 @@ in the repository are captures to try things with.
 
 ## Opening captures
 
-* *Project → Open file...* (`Ctrl+O`), *Open* in the tool bar of a data view, *Open file...* on
-  the start page, or *Project → Open recent*.
-* A double-click on a capture in the *Data* part of the sidebar.
+* *File → Open file...* (`Ctrl+O`), *Open* in the header, *Open file...* on the start page, or
+  *File → Open recent*.
+* A click on a capture in the *Data* part of the sidebar.
 * On the command line: `openscilab capture.lac` opens it at the start.
 
 Files are read in the background with a small progress dialog, so the window stays usable with
@@ -41,16 +41,16 @@ view if that one is empty, otherwise in a new one.
 
 With a data view active:
 
-* *Project → Save* (`Ctrl+S`) writes the capture to its file, or asks for a name if it has none
-  (or came from a `.sr` file).
-* *Project → Save as...* (`Ctrl+Shift+S`) offers *Captures (\*.lac)*, *Compressed captures
+* *File → Save* (`Ctrl+S`, *Save* in the header) writes the capture to its file, or asks for a
+  name if it has none (or came from a `.sr` file).
+* *File → Save as...* (`Ctrl+Shift+S`) offers *Captures (\*.lac)*, *Compressed captures
   (\*.lac.gz)* and *Captures for the original LogicAnalyzer (\*.lac)*.
-* *Project → Export* has *Comma separated values (.csv)...*, *Value change dump (.vcd)...*,
+* *File → Export* has *Comma separated values (.csv)...*, *Value change dump (.vcd)...*,
   *sigrok session for PulseView (.sr)...* and *Decoder output (.csv, .json)...* (see
   [Protocol decoders](Protocol-decoders#exporting-the-decoder-output)).
 * A right click on a capture in the *Data* part of the sidebar offers *Export as CSV...*.
 
-The CSV of *Project → Export* has no time column; *Export as CSV...* in the sidebar and
+The CSV of *File → Export* has no time column; *Export as CSV...* in the sidebar and
 `openscilab-cli convert --time` add one, with the time relative to the trigger in seconds.
 
 A capture recorded to disk that does not fit into memory can be saved as `.lac` or exported as
@@ -78,28 +78,34 @@ my-lab/
 ├── nodes/           node types of your own (*.py)
 ├── waveforms/       *.wave.yaml, *.sdl
 ├── data/            captures, tables, logs, reports
-└── tests/           flow tests against the simulator
+├── tests/           flow tests against the simulator
+└── circuits/        *.circuit.yaml
 ```
+
+The folder `circuits/` comes from the *Circuits* plugin that is part of openSciLab; other plugins
+can add folders and kinds of documents of their own in the same way.
 
 | Ending | Document |
 | --- | --- |
 | `.flow.yaml`, `.py` | a [flow](Flows) (a Python file that builds a flow with the flow DSL) |
 | `.panel.yaml` | a [panel](Panels-and-reports) |
+| `.circuit.yaml` | a [circuit](Circuits): its components, wires, labels, groups and analyses, one line each; *File → New → Circuit* makes one |
 | `.wave.yaml`, `.sdl` | a waveform for a generator output; `.sdl` is a digital pattern in the Signal Description Language |
 | `.lac`, `.lac.gz`, `.sr` | a capture, opened in a [data view](Data-view) |
 | `.csv`, `.tsv`, `.log`, `.txt`, `.html`, `.pdf` | tables, logs and reports written by flows; they open in the application your system has for them |
 
-The `data` folder of the project is listed in the *Data* part of the sidebar, newest first. A
+The flows, panels, waveforms and circuits of the project are listed in the *Project* part of the
+sidebar section *Project*, the `data` folder in its *Data* part, newest first. A
 right click there offers *Open*, *Compare the two captures* (with two captures selected),
 *Export as CSV...* and *Refresh*. Flows write their files into this folder, for example with the
-node `data.file` (numbered files such as `capture-001.lac` go on after those already there).
+node `data.write` (numbered files such as `capture-001.lac` go on after those already there).
 
-A project opened from the start page or from *Templates* is a copy in a temporary folder until you
-save it; the first *Save* (or *Project → Save project as...*) asks where to keep it.
+A project opened from the start page or from *Examples* is a copy in a temporary folder until you
+save it; the first *Save* (or *File → Save project as...*) asks where to keep it.
 
 ## The data folder
 
-*Settings → Data → Folder* is where *Project → Save project as...*, *Open project...* and saving a
+*Settings → Data → Folder* is where *File → Save project as...*, *Open project...* and saving a
 flow outside a project start; by default `Documents/openSciLab` in your home folder. *Recent
 entries* sets how many recent files and projects are kept.
 
@@ -110,14 +116,14 @@ Where a flow writes its files:
 * an unsaved flow: a temporary folder (shown under *Data* while the flow is open) - save the flow
   to keep what it wrote.
 
-A stream with *Record to disk* keeps its samples in temporary files (`openscilab-streams` in the
+A stream with *Stream to disk* keeps its samples in temporary files (`openscilab-streams` in the
 temporary folder of your system). They are deleted with the capture; save the capture to keep it.
 
 ## Profiles
 
 A profile is capture settings plus protocol decoders (see [Data view → Profiles](Data-view#profiles)).
 
-* **Your profiles** (*Save current settings as profile...*) are stored in `profiles.json` in the
+* **Your profiles** (*Save the current setup as profile...*) are stored in `profiles.json` in the
   settings directory.
 * **The profiles folder** (`profiles` in the settings directory, *Profiles → Open the profiles
   folder*): every JSON profile file in it is loaded without importing it - copy a file there and
@@ -159,17 +165,21 @@ a second set of settings.
 
 | File or folder | Holds |
 | --- | --- |
-| `preferences.json` | the settings of *Project → Settings...* |
+| `preferences.json` | the settings of *File → Settings...* |
 | `profiles.json`, `profiles/` | your profiles and the profiles folder |
 | `capture-settings-<kind>.json` | the last capture settings of each kind of device (what the quick settings show) |
 | `decoders/` | protocol decoders of your own ([Protocol decoders](Protocol-decoders#your-own-decoders)) |
 | `plugins/` | device plugins ([docs/drivers.md](https://github.com/deckerjulian/openSciLab/blob/main/docs/drivers.md)) |
 | `sim/` | simulator profiles of your own ([Simulators](Simulators)) |
-| `templates/` | your templates: projects saved with *Project → Save project as template...* ([Getting started](Getting-started#projects)) |
+| `templates/` | your templates: projects saved with *File → Save project as template...* ([Getting started](Getting-started#projects)) |
 | `firmware/` | further firmware images for the boards ([Firmware](Firmware)) |
 | `timing.json` | the latencies measured with a loopback ([Time and synchronization](Time-and-synchronization)) |
-| `known-devices.json` | the multi device sets (*Devices → Forget multi device sets...*) |
+| `known-devices.json` | the multi device sets (*Devices → Forget sets of several Picos...*) |
 | `recent.json`, `shell-state.json`, `shell-layouts.json`, `toolbars.json`, `analyzer-state.json` | recent files, the last session, saved layouts, the arrangement of the tool bars and of the data view |
+| `fonts/` | the typeface Inter Tight and its license, fetched from Google Fonts at the first start (each file checked against a pinned SHA-256); `OPENSCILAB_FONTS_DIR` points to another folder |
+| `vendor/<platform>/` | the tools of [Circuits](Circuits) openSciLab installed when they were first needed: ngspice, the AVR emulator, KiCad's symbols (*Settings → Circuits*) |
+| `circuits/library/`, `circuits/models/` | components of your own and SPICE model libraries for [Circuits](Circuits) |
+| `cache/` | what is read once and remembered, e.g. the catalog of the components (`circuits-catalog.json`) |
 | `driver_debug.log` | the device communication, when started with `openscilab --debug-driver` |
 | `crash.log`, `faults.log` | errors nobody caught (with their tracebacks) and the stacks of a crash of the application or a device process; *Help → Open the log folder* ([Troubleshooting](Troubleshooting#where-the-logs-are)) |
 

@@ -1,10 +1,11 @@
 # Troubleshooting
 
 This page collects the usual problems - a device that does not show up, missing permissions,
-firmware that is too old, a trigger that never fires, streams that stop early, decoders - and says
-where the logs are and how to report a problem.
+firmware that is too old, a trigger that never fires, streams that stop early, decoders, flows of
+an earlier version, the tools of Circuits, the typeface - and says where the logs are and how to
+report a problem.
 
-openSciLab 0.1 is a beta, and much of the new firmware has not been checked on real hardware yet.
+openSciLab 0.1 is a beta, and the firmware has been tried on only a few boards so far.
 If something fails on a board but works with the matching simulator, please
 [report it](#reporting-a-problem).
 
@@ -23,6 +24,21 @@ If something fails on a board but works with the matching simulator, please
   settings file that cannot be read is kept as `<name>.bad` next to the new one. To try a start
   with fresh settings without losing the old ones, set `OPENSCILAB_SETTINGS_DIR` to an empty
   folder.
+
+## The typeface looks different (no Inter Tight)
+
+openSciLab writes everything in **Inter Tight**. The typeface is not part of the application: the
+first start downloads it from Google Fonts into the folder `fonts` of the settings directory and
+waits for it a few seconds at most. Without a connection at the first start - or behind a proxy or
+firewall that blocks the download - the system's font is used instead; nothing else is
+affected. Every start tries again while files are missing, and a download that took longer than
+the wait counts from the next start. So: start openSciLab once with a connection, then start it
+again.
+
+A file that does not match its pinned SHA-256 is not used. To provide the files yourself, put
+Google Fonts' static files of Inter Tight (`InterTight-Regular.ttf`, `-Medium`, `-SemiBold`,
+`-Bold`, `-Italic`) and `OFL.txt` into that folder, or point `OPENSCILAB_FONTS_DIR` to a folder
+that has them.
 
 ## A device does not appear in the device list
 
@@ -64,7 +80,8 @@ not answer. Check the connection, then Reconnect.*); press *Reconnect*.
 ## Firmware too old (or missing)
 
 Every version of openSciLab works only with the firmware it comes with (the Pico firmware speaks
-protocol 8). A board with older firmware - also that of PiPiLogicAnalyzer or of the original
+protocol 8, the Arduino firmware protocol 2 - an Arduino with the firmware of 0.1.0b2 or earlier
+needs the update). A board with older firmware - also that of PiPiLogicAnalyzer or of the original
 LogicAnalyzer - is recognised, but only to offer the update: connecting it shows *Firmware update
 needed*. *Update firmware...* opens *Connected hardware*; press *Update firmware* in the board's row.
 Capture settings and profiles are kept. All boards of a [multi device set](Multi-device-sets) need
@@ -81,8 +98,13 @@ If the update itself fails:
   mounted below `/media`, `/run/media` or `/mnt`. As a last resort hold BOOTSEL while plugging the
   board in and copy the `.uf2` file onto the drive by hand
   ([Firmware](Firmware#installing-by-hand)).
-* Arduino boards are flashed with avrdude, bossac or esptool. *… is not installed* means the tool
-  was not found: install it, or put it into the folder `tools` of the settings directory.
+* The firmware of Arduino boards is installed with avrdude, bossac or esptool. *… is not
+  installed* means the tool was not found: install it, or put it into the folder `tools` of the
+  settings directory.
+
+**An Arduino Mega 2560** restarts when its port is opened, and its bootloader runs before the
+firmware answers; openSciLab waits until the bootloader is over, so connecting a Mega takes two to
+three seconds. Its firmware is installed with the image for its chip (`openSciLab_megaatmega2560.hex`).
 
 ## The trigger never fires
 
@@ -150,12 +172,89 @@ it with the error (the log has it too); try it in sigrok-cli or PulseView.
 Decoders are Python code that is executed: only add decoders you trust. More in
 [Protocol decoders](Protocol-decoders); for the C64 bus see [C64 bus](C64-bus).
 
+## A flow of an earlier version does not open
+
+The node types were renamed after one scheme (`gen.tx_uart` is `generator.uart`, `gpio.write` is
+`gpio.output`, `decode.*` is `decoder.*`, `dsp.*` is `signal.*`, `device.instrument` is
+`device.device` ...), without compatibility: a flow saved before reports an *unknown node type*. A
+script in the repository converts flows, panels (their bindings), Python and Markdown files in
+place:
+
+```bash
+python tools/rename_nodes.py <folder>
+```
+
+It needs a clone of the repository (see [Installation](Installation#running-from-source)); keep a
+copy of the folder first. The full list of the renamed nodes is in the
+[changelog](https://github.com/deckerjulian/openSciLab/blob/main/CHANGELOG.md).
+
+## A Circuits tool could not be installed
+
+[Circuits](Circuits) needs ngspice (every circuit), the AVR emulator (circuits with a
+microcontroller) and KiCad's symbol libraries (the catalog). openSciLab does not bring them: it
+installs them from their own projects when they are first needed, and the banner in the circuit
+shows the progress. When that fails, the banner says *... could not be installed:* with the reason
+and what to install, and offers *Try again*. If *Install the tools automatically when they are
+missing* is off, the banner says the tool *was not found* and offers *Settings...*.
+
+What each system needs:
+
+| Tool | Windows | macOS | Linux |
+| --- | --- | --- | --- |
+| ngspice | a connection (ngspice's DLL package from SourceForge, unpacked with Windows' own `tar`) | a C compiler and make (`xcode-select --install`), or `brew install libngspice` | a C compiler and make (`sudo apt install build-essential`), or `sudo apt install libngspice0` |
+| the AVR emulator | MSYS2 with `mingw-w64-x86_64-gcc` and `mingw-w64-x86_64-avr-libc` | `xcode-select --install` and `brew install avr-gcc` | `sudo apt install build-essential avr-libc` |
+| KiCad's symbols | a connection, or an installed KiCad | as Windows | as Windows |
+
+* **The AVR emulator is always built on the computer**, from simavr's sources: a C compiler (`cc`,
+  `gcc` or `clang` on the `PATH`, or `CC`) and the headers of avr-libc are needed. The headers of
+  PlatformIO's AVR toolchain are found too; others are given with `AVR_LIBC_INCLUDE`.
+* **Building ngspice** takes a few minutes; ngspice of Homebrew, the package manager or a KiCad
+  installation is found by itself and needs no build. S-parameters need ngspice 44 or newer - a
+  distribution's `libngspice0` can be older.
+* *... could not be downloaded (no connection ...)*: the computer has no connection, or a proxy
+  blocks it. *... did not match its checksum: it was not used*: the download was changed or cut
+  off; try again.
+* *... is in use: close openSciLab and install the tools again* (Windows): a loaded library cannot
+  be replaced; restart openSciLab, then install.
+* **Your own ngspice:** *Settings → Circuits → libngspice* takes the path of a library file
+  (`ngspice.dll`, `libngspice.dylib`, `libngspice.so`) - *Choose...* picks it.
+* *Settings → Circuits* lists under *Tools* where each tool was found (or *missing*);
+  *Install the missing tools now* installs them at once and shows what went wrong.
+* **KiCad's symbols:** with *KiCad's symbol libraries are part of the catalog* off, they are not
+  downloaded; folders of KiCad symbols of your own are added under *KiCad symbols*. The catalog
+  says when its index failed.
+
+From a clone of the repository, `python tools/build_vendor.py` builds ngspice and the AVR emulator
+and prints every step, which shows what a build lacks.
+
+## A circuit does not run, or runs slowly
+
+The banner above the schematic says why a circuit does not run:
+
+* *The circuit cannot be simulated: ...* - with the problems; the schematic marks them too: pins
+  that are not connected are red, a component whose pins are all on one net is said to be shorted,
+  a component that cannot be simulated has a dashed frame.
+* *There is nothing to simulate* - place components and wire them.
+* When ngspice gives up during a run (a time step too small, a singular matrix) or its process ends,
+  the run stops and the banner says so. *Circuit → View → Netlist* shows what ngspice was given.
+* A microcontroller runs the firmware file (`.hex` or `.elf`) chosen in its inspector under
+  *Firmware*; a malformed file is reported.
+
+**Slower than real time:** a circuit runs live only while ngspice can compute its steps fast
+enough; switching circuits need many. Set the circuit's *Tolerance* to 0.01, take a larger *Time
+step*, switch *Current* off in the tool bar, or lower the *Speed*. An undamped LC needs an RC
+snubber, as in a real circuit. More in [Circuits](Circuits#settings-of-the-circuit).
+
+**Pins of connected devices** are exchanged 50 times a second - for signals of a few hertz. A
+device that is not connected, a pin that cannot do it or is in use, or a device that stops
+answering is shown at the component; the circuit runs on.
+
 ## Where the logs are
 
 | What | Where |
 | --- | --- |
 | Problems of flows, the steps of a running flow, the application log | *View → Console* (`Ctrl+J`), tabs *Problems* (a double-click shows the node), *Execution* and *Log* |
-| Everything about a device | its device card, tab *Details* → *Copy the details* |
+| Everything about a device | its device document, tab *Overview* → *Copy the details* |
 | The communication with the devices | start with `--debug-driver`: `driver_debug.log` in the settings directory |
 | An error nobody caught (the status bar said *An error occurred*) | `crash.log` in the settings directory, with the traceback; *Help → Open the log folder* opens it |
 | A crash of the application itself (it vanished) | `faults.log` in the settings directory: the stacks at the moment it died, also of a device process |
@@ -177,7 +276,7 @@ Support/openSciLab` (macOS) or `~/.config/openSciLab` (Linux).
 Open an [issue](https://github.com/deckerjulian/openSciLab/issues) with
 
 * the version (*Help → About openSciLab*) and the operating system,
-* the device and its details (*Copy the details* on the *Details* tab),
+* the device and its details (*Copy the details* on the *Overview* tab),
 * what you did, what you expected and what happened,
 * if possible a capture file (`.lac`) or a flow that shows it, and the log.
 

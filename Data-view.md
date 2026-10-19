@@ -1,7 +1,9 @@
 # Data view
 
 The data view is the logic analyzer of openSciLab: it captures with a device, shows captures,
-files and test signals, and analyses, decodes and edits them. This page covers capturing
+files and simulated signals, and analyses, decodes and edits them. It is a document like the
+others - its tool bar on top, its analysis in the inspector, its notes in the status bar of the
+window. This page covers capturing
 (settings, triggers, streams, analog channels, state mode), finding your way around a capture and
 the analysis tools. Protocol decoders have a page of their own: [Protocol decoders](Protocol-decoders).
 
@@ -12,18 +14,18 @@ every key and gesture and can be searched.
 
 ## Opening a data view
 
-* **From a device:** *Capture...* in the header of its device card (see [Devices](Devices)), or
-  *Devices → Show data → (device)*.
-* **From a template:** *Templates → Start a project → Logic Analyzer* opens a data view with the
+* **From a device:** *Data view* in the header of its document (see [Devices](Devices)), or
+  *Devices → Data view of → (device)*.
+* **From an example:** *Examples → Start a project → Logic Analyzer* opens a data view with the
   connected device. With several devices connected it asks which one; without one it shows the
   device list.
-* **Empty:** *Project → New → Data view*, or *Data view* in the header. Choose the device in the
-  tool bar.
-* **A file:** *Project → Open file...* (`Ctrl+O`) or *Open* in the tool bar opens `.lac`,
-  `.lac.gz` and `.sr` captures (see [Files](Files)).
+* **Empty:** *File → New → Data view* (also on the arrow of *New* in the header). Choose the
+  device in the tool bar.
+* **A file:** *File → Open file...* (`Ctrl+O`) or *Open* in the header opens `.lac`, `.lac.gz` and
+  `.sr` captures (see [Files](Files)).
 
-A data view without data says so (*No data*) and offers *Devices...* (or *Device card...*),
-*Open capture...* and *Test signals...*.
+A data view without data says so (*No data*) and offers *Devices...* (or *Open the device*),
+*Open capture...* and *Simulated signals...*.
 
 Data views of a flow's data (*Run data*, a `view.scope` node, see [Flows](Flows)) show, search,
 measure, decode and save, but have no capture tool bar, no device and no *Open*.
@@ -32,78 +34,83 @@ measure, decode and save, but have no capture tool bar, no device and no *Open*.
 
 | Part | What it holds |
 | --- | --- |
-| Tool bar | *Capture*, *Again*, *Stop*, the device, rate, length and trigger, *Settings...*, *Profiles*, the state of the device; *Search*, *Measure*, *Listing*, *Panels*, *Open*, *Save* |
+| Tool bar | *Capture*, *Capture again*, *Stream to disk*, *Stop*, the device, rate, length and trigger, *Capture setup...*, *Profiles*, the state of the device; *Decoders*, *Measure*, *Search*, *Listing* |
 | Annotation rows | the output of the protocol decoders, above the time axis |
 | Time axis (ruler) | time from the trigger; selection, cursors, markers, the sample menu |
 | Buses | buses and groups, below the time axis |
 | Channels | pinned channels on top, then the others; analog channels as tracks below them |
-| View bar | *Fit*, *Fit selection*, *Trigger*, zoom, samples on screen, height of the channels |
+| View bar | *Fit*, *Fit selection*, *Trigger*, *Roll* (while a capture streams), *Real time* (a state capture), zoom, samples on screen, what goes on now, height of the channels |
 | Overview | the whole capture in small (*Display → Capture overview*) |
-| Analysis panels (right) | tabs *Decoders*, *Measure*, *Search*, *Markers*, *Capture* (`Ctrl+1`) |
-| Listing (bottom) | every change of the channels, or the decoder output (`Ctrl+2`) |
+| Analysis (the inspector, right) | tabs *Decoders*, *Measure*, *Search*, *Markers*, *Capture* (`Ctrl+1`, *Display → Analysis*) |
+| Listing (below the traces) | every change of the channels, or the decoder output (`Ctrl+2`, *Display → Listing*) |
 
-While a data view is the active document, the menu bar has its menus *Data*, *Analyze* and
-*Display*, and the *Project* menu has *New capture...* and *Export*. The tool bar adapts to the
-width: less important entries show only their icon or move under *More*. A right click on the
-tool bar gives *Customize toolbar...* and *Reset toolbar*. The analysis panels and the listing can
-be moved, closed and opened again.
+The data view has no menu bar, status bar or docks of its own. While it is the active document,
+the menu bar of the window has its menus *Data*, *Analyze* and *Display*, the *File* menu has *New
+capture...* and *Export*, and *Open* and *Save* are the window's (header, *File* menu, `Ctrl+O`,
+`Ctrl+S`). Its notes (saved, exported, loaded) appear in the status bar of the window; what goes on
+now - a transfer, a stream, waiting for the trigger - is written in the view bar below the traces.
+The tool bar adapts to the width: less important entries show only their icon or move under
+*More*. A right click on the tool bar gives *Customize toolbar...* and *Reset toolbar*.
 
-The *Capture* tab has two parts: the figures of the capture on screen (rate, samples before and
-after the trigger, duration, channels, trigger) and the settings of the next capture with a table
-of the device's channels (*Channel*, *Pin*, *Name*, *Captured*).
+The *Capture* tab has two parts: *Capture*, the figures of the capture on screen (rate, samples
+before and after the trigger, duration, channels, trigger), and *Next capture*, the setup of the
+next capture with a table of the device's channels (*Channel*, *Pin*, *Name*, *Captured*).
 
 ## Capturing
 
 A first capture without hardware:
 
-1. On the start page, *Try a simulator → Simulation: Pico* (or any other simulator). Its device
-   card opens.
-2. Press *Capture...* in the card's header. A data view for the device opens.
+1. On the start page, *Try a simulator → Simulated Pico* (or any other simulator). Its document
+   opens.
+2. Press *Data view* in its header. A data view for the device opens.
 3. Choose the rate and the length in the tool bar.
-4. Press *Capture* (`F5`, also *Capture* in the header).
+4. Press *Capture* in the tool bar, or *Capture* in the header (`F5`): *Run* of the header says
+   *Capture* while a data view is active.
 
 The state in the tool bar says what the device does: *Ready*, *Armed, waiting for the trigger*,
 *Receiving n %*, *Last capture: n samples* or *Capture failed: ...*. A failed capture shows a
-banner above the waveform (with *Device card*) instead of a dialog.
+banner above the waveform (with *Open the device*) instead of a dialog.
 
-* *Again* (`Ctrl+R`, *Data → Capture again*) captures with the settings of the last capture.
-* *Stop* (`Shift+F5`, *Data → Stop capture*) ends a running capture. A stopped stream keeps
-  what arrived.
+* *Capture again* (`Ctrl+R`, *Data → Capture again*) captures with the setup of the last capture.
+* *Stop* (`Shift+F5`, *Stop* in the header, *Data → Stop capture*) ends a running capture. A
+  stopped stream keeps what arrived.
 * The device chooser in the tool bar switches to another connected device (*Connect a device...*
   opens the device list).
 * A new capture never replaces data you have changed: it opens in another data view.
 * *Data → Use these channel names for the next capture* gives the names you typed in the data view
   to the device.
 
-### Quick settings
+### Quick setup
 
-The tool bar holds the most used settings: the sample rate, the length (samples and their
-duration, e.g. `1 M · 10 ms`) and the trigger button, which names the trigger (`Edge ↑ CH1`,
-`No trigger`, `Sequence, 2 stages`, ...) and opens all settings. They are stored per kind of
+The tool bar holds the most used parts of the capture setup: the rate, the length (samples and
+their duration, e.g. `1 M · 10 ms`) and the trigger button, which names the trigger (`Edge ↑ CH1`,
+`No trigger`, `Sequence, 2 stages`, ...) and opens the whole setup. They are stored per kind of
 device and are the same settings the dialog shows.
 
-### Capture settings
+### Capture setup
 
-*Settings...* opens all settings of the next capture on three pages. The line below the pages says
-what the capture will be; a problem is explained in the dialog and its page is marked.
-*Start capture* captures, *Use settings* only keeps the settings (the channel names appear in the
-device card at once), *Reset* restores the defaults. The dialog only offers what the device can
-do.
+*Capture setup...* opens the whole setup of the next capture on three pages, *Sampling*,
+*Channels* and *Trigger*. The line below the pages says what the capture will be; a problem is
+explained in the dialog and its page is marked. *Capture* captures, *Keep setup* only keeps the
+setup (the channel names appear in the device's document at once), *Reset* restores the
+defaults. The dialog only offers what the device can do.
 
-* **Sampling:** *Frequency* (the *Jitter* chip shows how far the real rate is from the one asked
+* **Sampling:** *Rate* (the *Jitter* chip shows how far the real rate is from the one asked
   for; rates that divide the device's clock exactly show 0 %), *Pre-trigger samples*,
   *Post-trigger samples* (*Max* fills the memory) and a line with the total length. Devices with
-  several modes have *Acquisition* (*Buffer (device memory)* or *Stream (over USB)*), *Until
-  stopped* and *Record to disk* (see [Streams](#streams)). Some devices have a *Threshold* for the
-  input voltage, some an *External clock* (see [State mode](#state-mode)).
-* **Channels:** a check box, a colour and a name per channel (`CH1`, `CH2`, ...); *All*, *None*
-  and *Inv* per row of eight, *Select all* and *Clear* for all. Enter in a name moves to the next
-  one. Name your channels: decoders find their inputs by name. Fewer channels usually allow longer
-  captures. Devices with analog inputs list them under *Analog:*.
+  several modes have *Mode* (*Buffer (device memory)* or *Stream (over USB)*), *Until stopped* and
+  *Stream to disk* (see [Streams](#streams)). Some devices have a *Threshold* for the input
+  voltage, some an *External clock* (see [State mode](#state-mode)).
+* **Channels:** a check box with the name of the device's channel (`D0`, `GP2`, ...; `CH1`,
+  `CH2`, ... where the device names none), a colour and a name per channel; *All*, *None* and
+  *Inv* per row of eight, *Select all* and *Clear* for all. Enter in a name moves to the next one.
+  Name your channels: decoders find their inputs by name. Fewer channels usually allow longer
+  captures. Devices with analog inputs list them in rows of their own (*Analog*), with a colour
+  and a name each like the logic channels.
 * **Trigger:**
   * *Edge: start when a channel changes level* - the *Channel* (or *External trigger* on devices
     with a trigger input), *Falling edge*, *Blast mode* (the highest rate of the device, without
-    pre-trigger samples) and *Burst mode:* (re-arm and capture several bursts, optionally *Measure
+    pre-trigger samples) and *Burst mode* (re-arm and capture several bursts, optionally *Measure
     delays between bursts*).
   * *Pattern: start when channels match a bit pattern* - *First channel* and *Pattern* (`1011`,
     first channel first), *Fast matching (max. 5 bits)*. A pattern covers consecutive trigger
@@ -135,11 +142,11 @@ have none of their own (the Pico boards), but only at the stream rates.
 
 With *Stream (over USB)* the device sends its samples while it captures. The data view shows them
 live and follows the newest samples; *Roll* in the view bar holds the view still (zoom and scroll
-back at any time). The status bar counts the samples and any lost ones.
+back at any time). The view bar below the traces counts the samples and any lost ones.
 
 * *Until stopped:* the stream runs until *Stop* and keeps only its latest samples, as many as
   *Keep last samples:* says.
-* *Record to disk:* the stream goes into memory-mapped files instead of memory, limited by the
+* *Stream to disk:* the stream goes into memory-mapped files instead of memory, limited by the
   free disk space (the dialog shows how much it needs). Decoders then run only on request
   (*Decode now*). The files are deleted with the capture; save it as `.lac` to keep it.
 * A Pico board streams over USB only (not WiFi, not as a multi device set), starts at once without
@@ -153,7 +160,8 @@ If a stream cannot keep up, the capture ends early with what arrived and says so
 ### Analog channels
 
 Devices with analog inputs (Arduino A0-A5, Pico GP26-GP28, the simulated DAQ and oscilloscope)
-capture them together with the logic channels: tick them under *Analog:* on the *Channels* page.
+capture them together with the logic channels: tick them in the *Analog* rows of the *Channels*
+page.
 They are drawn as tracks below the logic channels on the same time axis, with their value at the
 pointer and at the cursors; the *Measure* tab adds minimum, maximum, mean, RMS and peak to peak.
 A right click on a track offers *Digital channel from a threshold...* (with hysteresis), *Hide*,
@@ -173,13 +181,13 @@ shows them on their real time. The example *Basics → State mode* shows it in a
 To resample a capture you already have on a clock, use *Analyze → State analysis (clocked)...*
 (see [Analysis](#analysis)).
 
-### Test signals and composed captures
+### Simulated signals and composed captures
 
-* *Data → Test signals...* computes a counter, a walking one or *Protocols (UART, SPI, I2C)*
-  carrying the text "openSciLab" on this computer; *Add UART, SPI and I2C decoders for the
+* *Data → Simulated signals...* computes a counter, a walking one or *Protocols (UART, SPI, I2C)*
+  carrying the text "openSciLab" on this computer; *Add UART, SPI and I²C decoders for the
   channels* adds matching decoders. A Pico board can generate the same signals itself (*Test
-  signals of the board...* on its device card).
-* *Project → New capture...* composes a capture: choose channels and timing, then describe each
+  signals of the board...* in its document).
+* *File → New capture...* composes a capture: choose channels and timing, then describe each
   channel in the Signal Description Language (`$0;h10;l10;` - start low, 10 samples high, 10 low;
   the editor explains the rest).
 
@@ -302,30 +310,41 @@ Every change of the data - samples, channels, markers, regions, buses - can be u
 
 ## Profiles
 
-A profile stores capture settings (channels with names and colours, rate, length, trigger, bursts)
-together with the protocol decoders, so a setup comes back with one click. *Profiles* in the tool
-bar (with a device chosen; also in the header of the device card) has:
+A profile stores a capture setup (channels with names and colours, rate, length, trigger, bursts)
+together with the protocol decoders, so a setup comes back with one click. Profiles are kept in
+the data view only: *Profiles* in its tool bar (with a device chosen) has:
 
-* *Save current settings as profile...* - the settings of the shown capture (or the last ones of
-  the device) and the decoders of this data view.
+* *Save the current setup as profile...* - the setup of the shown capture (or the last one of the
+  device) and the decoders of this data view.
 * *My profiles* - each with *Load*, *Edit...* (name, notes, capture settings, decoders) and
   *Delete...*.
 * *Standard profiles* - ready-made setups with the wiring in their notes: UART (9600 and 115200
   baud), MIDI, DMX512, LIN, I²C (100 and 400 kHz), SPI mode 0, 1-Wire, CAN 500 kbit/s, PWM and
   servo, WS2812, I²S, an 8 bit parallel bus, SWD, JTAG, IR (NEC), USB low and full speed, and the
-  [C64 expansion port](C64-bus).
+  [C64 expansion port](C64-bus) (for the LogicAnalyzer V2 board and for an Arduino Mega 2560).
 * *Open the profiles folder*, *Import profiles...*, *Export profiles...*.
 
 Loading a profile applies its decoders to the data view of the device - or, when none is open, to
-the next one (loading opens no view); its capture settings apply to the next capture of this
-device, fitted to what the device can do (the status bar says what changed). A profile that
-needs channels the device does not have is shown but cannot be loaded, with the reason. Where
-profiles are stored: [Files](Files#profiles).
+the next one (loading opens no view); its capture setup applies to the next capture of this
+device, **fitted to the device**:
+
+* the rate and the length are held within the device's limits;
+* channels the device has keep their numbers - a profile saved on this device comes back as it
+  was;
+* a profile with channels the device lacks (made for another device) is renumbered onto the
+  device's own channels in order, and the clock, the buses, the trigger and the decoders follow -
+  as if its probes were plugged in again to match;
+* a pattern trigger whose channels no longer sit together is dropped rather than pointed at the
+  wrong channels.
+
+What was changed is said when it loads (*Profile "…" loaded … (for this device: …)*). A profile
+that needs more channels than the device has is shown but cannot be loaded (*Load (needs n
+channels, the device has m)*). Where profiles are stored: [Files](Files#profiles).
 
 ## Saving
 
-*Project → Save* (`Ctrl+S`) writes the capture to its `.lac` file, or asks for a name; *Save
-as...* also offers compressed `.lac.gz` and the form of the original LogicAnalyzer software.
-*Project → Export* writes CSV, VCD, sigrok sessions for PulseView and the decoder output. The
+*File → Save* (`Ctrl+S`, *Save* in the header) writes the capture to its `.lac` file, or asks
+for a name; *Save as...* also offers compressed `.lac.gz` and the form of the original
+LogicAnalyzer software. *File → Export* writes CSV, VCD, sigrok sessions for PulseView and the decoder output. The
 decoders themselves are not part of a capture file - keep them in a profile. Details:
 [Files](Files).

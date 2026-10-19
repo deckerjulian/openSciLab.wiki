@@ -10,12 +10,12 @@ reference, including the protocol, is
 ## How it works
 
 The script describes its inputs, outputs, commands and sync signals and connects to openSciLab
-over TCP (port 24050). openSciLab uses it like any other instrument: in the device list, in flows,
+over TCP (port 24050). openSciLab uses it like any other device: in the device list, in flows,
 panels and data views.
 
 Every value is stamped **on the device** with the device's own clock when it is measured. The
 network only delays it. openSciLab measures the device's clock all the time and converts the times,
-so the values line up with those of the other instruments.
+so the values line up with those of the other devices.
 
 The package `openscilab_device` needs Python 3.8 or newer and nothing but the standard library
 (numpy is used when it is there). It is the folder `openscilab_device` of the repository; it is
@@ -36,8 +36,8 @@ also installed with openSciLab from source.
 
    Without `--server` the device looks for openSciLab's beacon in the local network.
 3. **Back in openSciLab:** the device appears in the device list under *Available* as *climate
-   (remote, ...)*, with its address and how well its clock is known. Double-click it. Its device
-   card opens on the *Remote* tab. In a flow, a device node with the address `remote:climate`
+   (remote, ...)*, with its address and how well its clock is known. Click it. Its document opens
+   on the *Remote* tab. In a flow, a device node with the address `remote:climate`
    uses it.
 
 The demo devices are `climate` (temperature, humidity, a door contact, a heater and a fan to
@@ -48,7 +48,7 @@ sync signal and a loopback for the latency).
 
 ## The Remote tab
 
-The device card of a remote device opens on the *Remote* tab:
+The document of a remote device opens on the *Remote* tab:
 
 * **Clock of the device** – *Method* (measured over the network, sync signal, or not measured
   yet), *Accuracy*, *Round trip*, *Jitter*, *Drift* and the number of *Measurements*.
@@ -56,8 +56,10 @@ The device card of a remote device opens on the *Remote* tab:
 * **Outputs** – a check box for a truth value, a field for the others (Enter sends the value).
 * **Commands** – a button per command; the answer shows below.
 
-`gpio.write`, `gpio.read` and `device.monitor` work with the `bool` and `scalar` channels of a
-remote device, so its truth values also appear as pins.
+`gpio.output`, `gpio.input` and `device.monitor` work with the `bool` and `scalar` channels of a
+remote device, so its truth values also appear as pins. `device.monitor` reads the latest values;
+the document has no *Monitor* box, as the device sends its values by itself. `gpio.pulse` sends
+both edges at once with their times, so the device times the width, not the round trip.
 
 ## Without a second computer
 
@@ -67,20 +69,20 @@ device list:
 
 | Entry | Address |
 | --- | --- |
-| *Simulation: remote climate station* | `remote-sim:climate` |
-| *Simulation: remote microphone* | `remote-sim:audio` |
-| *Simulation: remote echo* | `remote-sim:echo` |
-| *Simulation: remote DAQ (drifting clock, USB, sync line)* | `remote-sim:daq` |
-| *Simulation: remote DAQ, clock follows UTC (PTP)* | `remote-sim:daq?timescale=utc` |
-| *Simulation: remote DAQ, shared sample clock* | `remote-sim:daq?shared_clock=1` |
+| *Simulated remote climate station* | `remote-sim:climate` |
+| *Simulated remote microphone* | `remote-sim:audio` |
+| *Simulated remote echo* | `remote-sim:echo` |
+| *Simulated remote DAQ (drifting clock, USB, sync line)* | `remote-sim:daq` |
+| *Simulated remote DAQ, clock follows UTC (PTP)* | `remote-sim:daq?timescale=utc` |
+| *Simulated remote DAQ, shared sample clock* | `remote-sim:daq?shared_clock=1` |
 
-The *Remote* tab of a simulated device has a box *Simulation: timing*: *Network latency*,
+The *Remote* tab of a simulated device has a box *Simulated timing*: *Network latency*,
 *Network jitter* (milliseconds, one way) and *Clock drift* (ppm) change at once with *Apply*; the
 *Clock* (its own, following UTC or TAI) and, for the DAQ, a sample clock shared with openSciLab's
-instruments are chosen when the device starts (*Start it again with this clock*). The address keeps
+devices are chosen when the device starts (*Start it again with this clock*). The address keeps
 the settings, e.g. `remote-sim:daq?latency=20&jitter=2&drift=200`.
 
-The template category *Remote devices* (*Templates* menu or the start page) has a climate station,
+The example category *Remote devices* (*Examples* menu or the start page) has a climate station,
 a remote control panel, a remote microphone and a sync signal; *Time* has the remote DAQ. *Start a
 project → Remote measuring device* is a project with the script for the other computer
 (`device/my_device.py`) – a simulated remote DAQ stands in until it runs.
@@ -114,15 +116,21 @@ while True:
 | Input kind (`dev.input`) | Arrives in openSciLab as |
 | --- | --- |
 | `scalar` (with `unit`) | numbers with their time |
-| `bool` | truth values, also a pin for `gpio.read` |
+| `bool` | truth values, also a pin for `gpio.input` |
 | `analog`, `digital` (with `rate`) | blocks of samples with their time base |
 | `event`, `text` | events with data |
 
-Outputs (`dev.output`) are `scalar`, `bool` (also a pin for `gpio.write`) or `text`. Values sent
+Outputs (`dev.output`) are `scalar`, `bool` (also a pin for `gpio.output`) or `text`. Values sent
 while the connection is down are kept (up to `buffer` messages) and follow with their original
 times. Blocks of `analog` and `digital` inputs are only sent while a flow listens to them.
 
-Two templates are in the repository:
+**When the connection breaks.** openSciLab pings the device every second. A device that hears
+nothing for `silence` seconds (5 by default: openSciLab's computer went away without a word) gives
+the connection up and connects again, as does one whose greeting does not come within
+`handshake_timeout` seconds (10). A `server` that is no address raises at once in `Device(...)`;
+problems such as a beacon port taken by another program are in `last_error`.
+
+Two starting points are in the repository:
 [`examples/remote/raspberry_pi.py`](https://github.com/deckerjulian/openSciLab/blob/main/examples/remote/raspberry_pi.py)
 for a Raspberry Pi (a button, an LED, the CPU temperature, a sync output; it runs without a Pi as
 well) and
@@ -139,16 +147,18 @@ with `latency=`. Give `t0` when the hardware stamps its samples itself. See
 
 | Node | What it does |
 | --- | --- |
-| `remote.receive` | every value of an input, with the time it was measured on the device |
-| `remote.set` | sets an output at a time a little ahead (`lead`), so the device applies it on time |
-| `remote.call` | calls a command; `result` is the answer |
-| `remote.sync` | aligns the device's clock with a sync signal recorded by another instrument |
+| `remote.input` | every value of an input, with the time it was measured on the device |
+| `remote.output` | sets an output at a time a little ahead (`lead`), so the device applies it on time |
+| `remote.command` | calls a command; `result` is the answer |
+| `remote.align` | aligns the device's clock with a sync signal recorded by another device (its matched edges come out at `matched`) |
 
 A flow addresses the device as `remote:<name>`; in the application, remote devices have to be
 switched on in the settings for that. The inspector offers the inputs, outputs, commands and sync
-signals the device describes. Remote devices run in real time, not with *Fast (virtual time)*. `remote.receive` waits a moment and
-hands values on in the order of their time, so values of two devices meet in the right order. More
-on the nodes: [Nodes](Nodes).
+signals the device describes. Remote devices run in real time, not in *Virtual time*. `remote.input` waits a moment and
+hands values on in the order of their time, so values of two devices meet in the right order. A
+device that connects again after a network drop is the same device: `remote.input` and
+`remote.align` go on with the values and edges of the new connection. More on the nodes:
+[Nodes](Nodes).
 
 ## Time of the values
 
@@ -158,7 +168,7 @@ on the nodes: [Nodes](Nodes).
   shows the accuracy.
 * **With a sync signal – microseconds.** The device drives a sync output that toggles at
   irregular intervals and reports the time of every edge. Wire it to a channel of a logic analyzer
-  as well, stream that channel and give it to `remote.sync`. It also works the other way round:
+  as well, stream that channel and give it to `remote.align`. It also works the other way round:
   a sync input of the device for a pulse openSciLab or a GPS receiver makes.
 * **With a time scale (PTP, GPS).** A device whose clock follows UTC or TAI says so; when this
   computer's clock follows it too (*Settings → Time*), its times are converted without measuring.
