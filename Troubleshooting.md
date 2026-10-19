@@ -27,18 +27,12 @@ If something fails on a board but works with the matching simulator, please
 
 ## The typeface looks different (no Inter Tight)
 
-openSciLab writes everything in **Inter Tight**. The typeface is not part of the application: the
-first start downloads it from Google Fonts into the folder `fonts` of the settings directory and
-waits for it a few seconds at most. Without a connection at the first start - or behind a proxy or
-firewall that blocks the download - the system's font is used instead; nothing else is
-affected. Every start tries again while files are missing, and a download that took longer than
-the wait counts from the next start. So: start openSciLab once with a connection, then start it
-again.
-
-A file that does not match its pinned SHA-256 is not used. To provide the files yourself, put
-Google Fonts' static files of Inter Tight (`InterTight-Regular.ttf`, `-Medium`, `-SemiBold`,
-`-Bold`, `-Italic`) and `OFL.txt` into that folder, or point `OPENSCILAB_FONTS_DIR` to a folder
-that has them.
+openSciLab writes everything in **Inter Tight**, which comes with it (the folder
+`openscilab/ui/fonts`, with its license `OFL.txt`). The system's font is used instead only when
+those files are missing or cannot be read - for example in a source installation whose clone lacks
+the folder; a font file that cannot be loaded is named in the log. Nothing else is affected.
+Download the application again; from source, restore the folder with
+`git checkout -- openscilab/ui/fonts` and install again with `pip install -e .`.
 
 ## A device does not appear in the device list
 
@@ -191,22 +185,24 @@ copy of the folder first. The full list of the renamed nodes is in the
 ## A Circuits tool could not be installed
 
 [Circuits](Circuits) needs ngspice (every circuit), the AVR emulator (circuits with a
-microcontroller) and KiCad's symbol libraries (the catalog). openSciLab does not bring them: it
-installs them from their own projects when they are first needed, and the banner in the circuit
-shows the progress. When that fails, the banner says *... could not be installed:* with the reason
-and what to install, and offers *Try again*. If *Install the tools automatically when they are
-missing* is off, the banner says the tool *was not found* and offers *Settings...*.
+microcontroller) and KiCad's symbol libraries (the catalog). The applications bring ngspice and the
+AVR emulator, so in an application this concerns only KiCad's symbols. A **source installation**
+(pip or a clone) brings none of them: openSciLab installs what is missing from the tools' own
+projects when it is first needed, and the banner in the circuit shows the progress. When that
+fails, the banner says *... could not be installed:* with the reason and what to install, and
+offers *Try again*. If *Install the tools automatically when they are missing* is off, the banner
+says the tool *was not found* and offers *Settings...*.
 
-What each system needs:
+What a source installation needs on each system (KiCad's symbols: every installation):
 
 | Tool | Windows | macOS | Linux |
 | --- | --- | --- | --- |
 | ngspice | a connection (ngspice's DLL package from SourceForge, unpacked with Windows' own `tar`) | a C compiler and make (`xcode-select --install`), or `brew install libngspice` | a C compiler and make (`sudo apt install build-essential`), or `sudo apt install libngspice0` |
 | the AVR emulator | MSYS2 with `mingw-w64-x86_64-gcc` and `mingw-w64-x86_64-avr-libc` | `xcode-select --install` and `brew install avr-gcc` | `sudo apt install build-essential avr-libc` |
-| KiCad's symbols | a connection, or an installed KiCad | as Windows | as Windows |
+| KiCad's symbols (every installation) | a connection, or an installed KiCad | as Windows | as Windows |
 
-* **The AVR emulator is always built on the computer**, from simavr's sources: a C compiler (`cc`,
-  `gcc` or `clang` on the `PATH`, or `CC`) and the headers of avr-libc are needed. The headers of
+* **In a source installation the AVR emulator is built on the computer**, from simavr's sources: a
+  C compiler (`cc`, `gcc` or `clang` on the `PATH`, or `CC`) and the headers of avr-libc are needed. The headers of
   PlatformIO's AVR toolchain are found too; others are given with `AVR_LIBC_INCLUDE`.
 * **Building ngspice** takes a few minutes; ngspice of Homebrew, the package manager or a KiCad
   installation is found by itself and needs no build. S-parameters need ngspice 44 or newer - a

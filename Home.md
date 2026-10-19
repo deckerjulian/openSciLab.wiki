@@ -25,7 +25,7 @@ boards, which is still there as the data view of the lab. Windows, macOS and Lin
 
 | Page | What it covers |
 | --- | --- |
-| [Installation](Installation) | Downloads, first start on Windows, macOS and Linux, the typeface and the tools of Circuits, running from source |
+| [Installation](Installation) | Downloads, first start on Windows, macOS and Linux, what the applications bring (the typeface, the tools of Circuits), running from source |
 | [Getting started](Getting-started) | The window, the start page and the examples, projects, a first measurement, settings |
 | [Devices](Devices) | The device list, the document of a device, supported devices and what each can do |
 | [Firmware](Firmware) | The Pico and Arduino firmware: boards, installing and updating it, self-test |
@@ -75,6 +75,7 @@ The Pico logic analyzer hardware, its capture firmware and the original software
 GPL; this project started from his version 6.5. The protocol decoders come from
 [sigrok](https://sigrok.org). *Circuits* simulates with [ngspice](https://ngspice.sourceforge.io),
 emulates microcontrollers with [simavr](https://github.com/buserror/simavr) and draws from
-[KiCad](https://www.kicad.org)'s symbol libraries; they are installed from their own projects when
-first needed. The typeface is [Inter Tight](https://fonts.google.com/specimen/Inter+Tight) (SIL Open
-Font License).
+[KiCad](https://www.kicad.org)'s symbol libraries; the applications bring ngspice and simavr with
+their licenses, KiCad's symbols are installed from KiCad's archive when first needed. The typeface is
+[Inter Tight](https://fonts.google.com/specimen/Inter+Tight) (SIL Open Font License), bundled with
+openSciLab.

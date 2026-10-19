@@ -1,8 +1,8 @@
 # Installation
 
 This page covers where to download openSciLab, what to do on the first start on Windows, macOS
-and Linux, what openSciLab fetches by itself (its typeface, the tools of *Circuits*), how to run it
-from source, and how to update it.
+and Linux, what the applications bring and what openSciLab installs by itself (the tools of
+*Circuits*), how to run it from source, and how to update it.
 
 > **openSciLab 0.1 is a beta.** The application and the simulators are covered by automated
 > tests. The firmware is built for every supported board and runs in host tests and simulators; on
@@ -32,20 +32,21 @@ Further files of a release:
 | `openSciLab-firmware-pico-uf2.zip` | the openSciLab Pico firmware for every board (`openSciLab-pico_<BOARD>[_Turbo].uf2`) |
 | `openSciLab-firmware-arduino.zip` | the openSciLab Arduino firmware images |
 | `openSciLab-bridge.apk` | the bridge app for Rigol DHO900 oscilloscopes |
+| `simavr-<version>.tar.gz`, `ngspice-<version>.tar.gz` | the sources of the AVR emulator and of ngspice the applications were built from |
+| `LICENSE.txt`, `THIRD_PARTY_NOTICES.md` | openSciLab's license and the notices of the works it contains |
 | `SHA256SUMS.txt` | checksums of all files |
 
 The applications contain Python, Qt, the protocol decoders, the example library, all Pico
-firmware images and the components and models of *Circuits*. Nothing has to be installed before
-the first start, and the application installs the matching firmware onto a Pico itself (see
-[Firmware](Firmware)). The Pico zip is only needed to install the firmware by hand or when running
+firmware images, the typeface **Inter Tight** (SIL Open Font License, with its license text) and
+the components and models of *Circuits* with its tools **ngspice** and **the AVR emulator**
+(simavr), each with its license text ([below](#the-tools-of-circuits)). Nothing has to be
+installed before the first start, and the application installs the matching firmware onto a Pico
+itself (see [Firmware](Firmware)). The Pico zip is only needed to install the firmware by hand or when running
 from source; the Arduino images and the bridge app are separate downloads for those devices.
 
-Two things are **not** in the applications; openSciLab fetches them from their own projects when
-they are needed:
-
-* the typeface, **Inter Tight**, at the first start ([below](#the-typeface)),
-* the tools of [Circuits](Circuits) - ngspice, the AVR emulator and KiCad's symbol libraries - when
-  a circuit first needs them ([below](#the-tools-of-circuits)).
+One thing is **not** in the applications: **KiCad's symbol libraries** for the catalog of
+[Circuits](Circuits). openSciLab installs them from KiCad's archive when the catalog is first read,
+or reads those of an installed KiCad ([below](#the-tools-of-circuits)).
 
 **latest-build:** every push to `main` updates the pre-release
 [*latest-build*](https://github.com/deckerjulian/openSciLab/releases/tag/latest-build). Its files
@@ -122,39 +123,39 @@ A DSLogic needs a udev rule; see [DSLogic](DSLogic). To install firmware on a Pi
 drive (`RPI-RP2` or `RP2350`) has to be mounted below `/media`, `/run/media` or `/mnt`, which
 desktop systems do by themselves.
 
-### The typeface
-
-openSciLab writes everything - menus, documents, flows, schematics, the console - in one typeface,
-**Inter Tight** (SIL Open Font License), so every platform shows the same letters. It is not part
-of openSciLab: the first start downloads it from Google Fonts, with its license, into the folder
-`fonts` of the settings directory (every file checked against a pinned SHA-256). The start waits
-for it a few seconds at most. Without a connection - or when the download takes longer - the
-system's font is used until a later start has the files. To use the files from another folder, set
-`OPENSCILAB_FONTS_DIR` to it.
-
 ## The tools of Circuits
 
 [Circuits](Circuits) simulates with **ngspice**, runs the firmware of microcontrollers in **the AVR
-emulator** (simavr) and fills its catalog from **KiCad's symbol libraries**. openSciLab hands on
-none of them - neither the applications nor the Python package contain them. What is missing is
-installed when it is first needed: ngspice when a circuit runs or an analysis is computed, the AVR
-emulator when a circuit with a microcontroller runs, KiCad's symbols when the catalog is first
-read. Every download is checked against a pinned SHA-256; a banner in the circuit shows the
-progress.
+emulator** (simavr) and fills its catalog from **KiCad's symbol libraries**.
 
-| Tool | Windows | macOS | Linux |
+**The applications bring ngspice and the AVR emulator** in their vendor folder
+(`openscilab/vendor/<platform>/`), each with its license text beside it (`COPYING-ngspice`,
+`COPYING-simavr`); on Windows ngspice is ngspice's own DLL package, without the GPL `table` code
+model. Every release carries the sources they were built from (`simavr-<version>.tar.gz`,
+`ngspice-<version>.tar.gz`). **KiCad's symbols are not in the applications**: they are installed
+from KiCad's archive (of a pinned version) when the catalog is first read - or those of an
+installed KiCad are read as they are.
+
+A **source installation** (pip or a clone) brings no tools: what is missing is installed from the
+tools' own projects when it is first needed - ngspice when a circuit runs or an analysis is
+computed, the AVR emulator when a circuit with a microcontroller runs, KiCad's symbols when the
+catalog is first read. Every download is checked against a pinned SHA-256; a banner in the circuit
+shows the progress.
+
+| Tool (source installation) | Windows | macOS | Linux |
 | --- | --- | --- | --- |
 | ngspice | ngspice's own DLL package, downloaded from ngspice's releases on SourceForge (unpacked with Windows' `tar`) | built from ngspice's sources: needs a C compiler and make (`xcode-select --install`), takes a few minutes - or `brew install libngspice` | built from ngspice's sources: needs a C compiler and make (`sudo apt install build-essential`), a few minutes - or `sudo apt install libngspice0` |
 | the AVR emulator | built on the computer: MSYS2 with `mingw-w64-x86_64-gcc` and `mingw-w64-x86_64-avr-libc` | built on the computer: `xcode-select --install` and `brew install avr-gcc` | built on the computer: `sudo apt install build-essential avr-libc` |
-| KiCad's symbols | downloaded from KiCad's archive (or those of an installed KiCad) | as Windows | as Windows |
+| KiCad's symbols (every installation) | downloaded from KiCad's archive (or those of an installed KiCad) | as Windows | as Windows |
 
-The AVR emulator is always built on the computer that uses it, from simavr's sources: it needs a C
-compiler and the headers of avr-libc on every system. S-parameters need ngspice 44 or newer;
-ngspice of the package manager can be older.
+In a source installation the AVR emulator is built on the computer that uses it, from simavr's
+sources: it needs a C compiler and the headers of avr-libc on every system. S-parameters need
+ngspice 44 or newer; ngspice of the package manager can be older.
 
-The tools are installed into the folder `vendor` of the settings directory (from source, into
-`openscilab/vendor/<platform>/` of the clone when it can be written). An ngspice, or KiCad's
-symbols, of Homebrew, the package manager or a KiCad installation are found and used as they are.
+What openSciLab installs goes into `openscilab/vendor/<platform>/` of the clone when it can be
+written, else - and always in the applications - into the folder `vendor` of the settings
+directory. An ngspice, or KiCad's symbols, of Homebrew, the package manager or a KiCad
+installation are found and used as they are.
 *Settings → Circuits* shows where each tool was found, has *Install the missing tools now*, a path
 to an ngspice library of your own (*libngspice*) and *Install the tools automatically when they are
 missing* (on by default). When a tool cannot be installed, see
@@ -187,8 +188,9 @@ an application running from source, unpack `openSciLab-firmware-pico-uf2.zip` of
 it yourself with `firmware/build_all.sh` (see
 [firmware/README.md](https://github.com/deckerjulian/openSciLab/blob/main/firmware/README.md)).
 
-**Circuits from source.** The tools of Circuits are installed on first use as in the
-applications. To build them beforehand into `openscilab/vendor/<platform>/` of the clone:
+**Circuits from source.** A source installation does not have the ngspice and AVR emulator the
+applications bring: they are installed on first use ([above](#the-tools-of-circuits)). To build
+them beforehand into `openscilab/vendor/<platform>/` of the clone:
 
 ```bash
 python tools/build_vendor.py                  # ngspice and the AVR emulator
@@ -232,7 +234,7 @@ openscilab --debug-driver                   # log the device communication to dr
 | What | Where |
 | --- | --- |
 | Settings, profiles, simulator settings, logs | the settings directory: `%APPDATA%\openSciLab` (Windows), `~/Library/Application Support/openSciLab` (macOS), `~/.config/openSciLab` (Linux) |
-| The typeface (`fonts`), the tools of Circuits (`vendor`), your components of Circuits (`circuits`) | folders in the settings directory |
+| The tools of Circuits openSciLab installed (`vendor`: KiCad's symbols, in a source installation also ngspice and the AVR emulator), your components of Circuits (`circuits`) | folders in the settings directory |
 | Saved projects, save dialogs without a project | `~/Documents/openSciLab` (changed in *Settings → Data*) |
 
 The environment variable `OPENSCILAB_SETTINGS_DIR` points openSciLab to another settings
@@ -253,4 +255,4 @@ There is no update check in the application; watch the
 [changelog](https://github.com/deckerjulian/openSciLab/blob/main/CHANGELOG.md).
 
 To remove openSciLab, delete the application and, if you want, the settings directory (with the
-typeface and the tools of Circuits it installed) and `~/Documents/openSciLab`.
+tools of Circuits it installed) and `~/Documents/openSciLab`.

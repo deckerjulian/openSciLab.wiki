@@ -176,8 +176,7 @@ a second set of settings.
 | `timing.json` | the latencies measured with a loopback ([Time and synchronization](Time-and-synchronization)) |
 | `known-devices.json` | the multi device sets (*Devices → Forget sets of several Picos...*) |
 | `recent.json`, `shell-state.json`, `shell-layouts.json`, `toolbars.json`, `analyzer-state.json` | recent files, the last session, saved layouts, the arrangement of the tool bars and of the data view |
-| `fonts/` | the typeface Inter Tight and its license, fetched from Google Fonts at the first start (each file checked against a pinned SHA-256); `OPENSCILAB_FONTS_DIR` points to another folder |
-| `vendor/<platform>/` | the tools of [Circuits](Circuits) openSciLab installed when they were first needed: ngspice, the AVR emulator, KiCad's symbols (*Settings → Circuits*) |
+| `vendor/<platform>/` | the tools of [Circuits](Circuits) openSciLab installed when they were first needed: KiCad's symbols; ngspice and the AVR emulator only for a source installation that cannot write into its own `openscilab/vendor/` (the applications bring both) (*Settings → Circuits*) |
 | `circuits/library/`, `circuits/models/` | components of your own and SPICE model libraries for [Circuits](Circuits) |
 | `cache/` | what is read once and remembered, e.g. the catalog of the components (`circuits-catalog.json`) |
 | `driver_debug.log` | the device communication, when started with `openscilab --debug-driver` |

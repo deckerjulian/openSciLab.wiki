@@ -20,7 +20,10 @@ Shortcuts are written with `Ctrl`; on macOS that is `Cmd`.
 
 **The sidebar starts folded away** the first time: a click on an entry of the activity bar (or
 `Ctrl+B`) opens it at its width; after that it is as it was left. Clicking the icon of the section
-that is shown hides the sidebar again. A click on an entry opens it in every list of the sidebar
+that is shown hides the sidebar again. The sidebar, the inspector and the node palette open at their
+widths of the theme (wider with a larger text size), at most a share of the window - about a fifth
+each for the sidebar and the inspector, so the document keeps about half on a small screen - and
+never narrower than their contents need. A click on an entry opens it in every list of the sidebar
 (with `Ctrl` or `Shift` held a click selects, e.g. two captures to compare). A right click on the
 activity bar (or *View → Customize the activity bar...*) shows, hides and orders its entries and
 can put names under the icons. The parts of a sidebar section open and close with a click on their
@@ -50,9 +53,8 @@ buttons of its own. While a run is paused, *Run* says *Resume*.
 The **command palette** (`Ctrl+K`, the search field in the header, or *Edit → Command palette...*)
 finds every command, open document, recent file and example by a few letters of its name.
 
-openSciLab writes everything in one typeface, **Inter Tight**. It does not come with openSciLab:
-the first start fetches it from Google Fonts (with its license) into the folder `fonts` of the
-settings directory; without a connection the system's font is used until a later start has it.
+openSciLab writes everything in one typeface, **Inter Tight** (SIL Open Font License). It comes with
+openSciLab, with its license, so every platform shows the same letters.
 
 ## The start page
 

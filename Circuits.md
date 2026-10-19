@@ -9,8 +9,8 @@ the analyses, microcontrollers, pins of connected devices and the tools Circuits
 reference is [docs/circuits.md](https://github.com/deckerjulian/openSciLab/blob/main/docs/circuits.md).
 
 The simulation is done by [ngspice](https://ngspice.sourceforge.io), the microcontrollers are
-emulated by [simavr](https://github.com/buserror/simavr). Neither comes with openSciLab: they
-are installed when they are first needed, see [The tools](#the-tools).
+emulated by [simavr](https://github.com/buserror/simavr). The applications bring both; a source
+installation installs them when they are first needed, see [The tools](#the-tools).
 
 Shortcuts are written with `Ctrl`; on macOS that is `Cmd`.
 
@@ -359,21 +359,28 @@ which also shows how to load and simulate a circuit from Python.
 
 ## The tools
 
-Circuits uses the programs of others. **openSciLab hands on none of them** - neither the
-applications nor the Python package contain them. They come from their own projects onto the
-computer that uses them, when they are first needed:
+Circuits uses the programs of others. **The applications bring ngspice and the AVR emulator**
+(simavr) in their vendor folder, each with its license text beside it (`COPYING-ngspice`,
+`COPYING-simavr`); on Windows ngspice is ngspice's own DLL package (without the GPL `table` code
+model). Every release carries the sources they were built from (`simavr-<version>.tar.gz`,
+`ngspice-<version>.tar.gz`). **KiCad's symbol libraries are not in the applications**: they are
+installed from KiCad's archive (of a pinned version) when the catalog is first read, or read from an
+installed KiCad.
 
-| Tool | Needed when | How it is installed |
+A **source installation** (pip or a checkout) brings no tools. What is missing comes from the tools'
+own projects onto the computer that uses it, when it is first needed:
+
+| Tool | Needed when | How a source installation installs it |
 | --- | --- | --- |
 | ngspice | a circuit runs or an analysis is computed | **Windows:** ngspice's own DLL package from ngspice's releases on SourceForge. **macOS, Linux:** built from ngspice's sources (needs a C compiler and make; a few minutes) |
-| the AVR emulator (simavr) | a circuit with a microcontroller runs | always built on the computer from simavr's sources; needs a C compiler and the headers of avr-libc |
-| KiCad's symbol libraries | the catalog is first read | KiCad's archive of a pinned version |
+| the AVR emulator (simavr) | a circuit with a microcontroller runs | built on the computer from simavr's sources; needs a C compiler and the headers of avr-libc |
+| KiCad's symbol libraries | the catalog is first read (in every installation) | KiCad's archive of a pinned version |
 
 Every download is checked against a pinned SHA-256. A banner in the circuit says what is being
 installed and, when a tool could not be installed, what to install
 ([Troubleshooting](Troubleshooting#a-circuits-tool-could-not-be-installed)).
 
-What the AVR emulator needs:
+What the AVR emulator needs to be built (source installation only):
 
 | System | Install |
 | --- | --- |
@@ -388,10 +395,10 @@ KiCad's symbols of an installed KiCad are used as they are.
 Where a tool is looked for, the first place that has it wins:
 
 1. the path in *Settings → Circuits* (*libngspice*),
-2. `openscilab/vendor/<platform>/` - in a checkout, `python tools/build_vendor.py` builds the tools
-   there,
-3. `vendor/<platform>/` in the settings directory - where openSciLab installs them (always in the
-   applications),
+2. `openscilab/vendor/<platform>/` - the applications bring ngspice and the AVR emulator there; in a
+   checkout, `python tools/build_vendor.py` builds them there,
+3. `vendor/<platform>/` in the settings directory - where openSciLab installs what is missing (always
+   there in the applications, e.g. KiCad's symbols),
 4. the system: Homebrew, the package manager, a KiCad installation.
 
 *Settings → Circuits* has:
