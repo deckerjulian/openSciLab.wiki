@@ -145,7 +145,7 @@ shows the progress.
 | Tool (source installation) | Windows | macOS | Linux |
 | --- | --- | --- | --- |
 | ngspice | ngspice's own DLL package, downloaded from ngspice's releases on SourceForge (unpacked with Windows' `tar`) | built from ngspice's sources: needs a C compiler and make (`xcode-select --install`), takes a few minutes - or `brew install libngspice` | built from ngspice's sources: needs a C compiler and make (`sudo apt install build-essential`), a few minutes - or `sudo apt install libngspice0` |
-| the AVR emulator | built on the computer: MSYS2 with `mingw-w64-x86_64-gcc` and `mingw-w64-x86_64-avr-libc` | built on the computer: `xcode-select --install` and `brew install avr-gcc` | built on the computer: `sudo apt install build-essential avr-libc` |
+| the AVR emulator | built on the computer: MSYS2 (UCRT64) with `mingw-w64-ucrt-x86_64-gcc` and `mingw-w64-ucrt-x86_64-avr-libc` | built on the computer: `xcode-select --install`, `brew tap osx-cross/avr` and `brew install avr-gcc` | built on the computer: `sudo apt install build-essential avr-libc` |
 | KiCad's symbols (every installation) | downloaded from KiCad's archive (or those of an installed KiCad) | as Windows | as Windows |
 
 In a source installation the AVR emulator is built on the computer that uses it, from simavr's

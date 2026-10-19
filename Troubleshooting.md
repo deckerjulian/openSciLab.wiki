@@ -198,7 +198,7 @@ What a source installation needs on each system (KiCad's symbols: every installa
 | Tool | Windows | macOS | Linux |
 | --- | --- | --- | --- |
 | ngspice | a connection (ngspice's DLL package from SourceForge, unpacked with Windows' own `tar`) | a C compiler and make (`xcode-select --install`), or `brew install libngspice` | a C compiler and make (`sudo apt install build-essential`), or `sudo apt install libngspice0` |
-| the AVR emulator | MSYS2 with `mingw-w64-x86_64-gcc` and `mingw-w64-x86_64-avr-libc` | `xcode-select --install` and `brew install avr-gcc` | `sudo apt install build-essential avr-libc` |
+| the AVR emulator | MSYS2 (UCRT64) with `mingw-w64-ucrt-x86_64-gcc` and `mingw-w64-ucrt-x86_64-avr-libc` | `xcode-select --install`, `brew tap osx-cross/avr` and `brew install avr-gcc` | `sudo apt install build-essential avr-libc` |
 | KiCad's symbols (every installation) | a connection, or an installed KiCad | as Windows | as Windows |
 
 * **In a source installation the AVR emulator is built on the computer**, from simavr's sources: a

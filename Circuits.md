@@ -384,9 +384,9 @@ What the AVR emulator needs to be built (source installation only):
 
 | System | Install |
 | --- | --- |
-| macOS | `xcode-select --install` and `brew install avr-gcc` |
+| macOS | `xcode-select --install`, `brew tap osx-cross/avr` and `brew install avr-gcc` |
 | Linux | `sudo apt install build-essential avr-libc` |
-| Windows | MSYS2 with `mingw-w64-x86_64-gcc` and `mingw-w64-x86_64-avr-libc` |
+| Windows | MSYS2 (UCRT64) with `mingw-w64-ucrt-x86_64-gcc` and `mingw-w64-ucrt-x86_64-avr-libc` |
 
 ngspice can also come from the system: Homebrew (`brew install libngspice`), the package manager
 (`sudo apt install libngspice0`; S-parameters need ngspice 44 or newer) or a KiCad installation.
